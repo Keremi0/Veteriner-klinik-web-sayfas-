@@ -20,6 +20,40 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
+                        
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Admin"
+                                   asp-action="Index">
+                                    Admin Paneli
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Veteriner"
+                                   asp-action="Index">
+                                    Veteriner Paneli
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Member"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Member"
+                                   asp-action="Index">
+                                    Hayvan Sahibi Paneli
+                                </a>
+                            </li>
+                        }
+
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>

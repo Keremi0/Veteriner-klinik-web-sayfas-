@@ -2,13 +2,420 @@
     ViewData["Title"] = "Admin Paneli";
 }
 
-<div class="container mt-4">
-    <h1>Admin Yönetim Paneli</h1>
-    <hr />
+<style>
+    .admin-dashboard {
+        color: #1e293b;
+    }
 
-    <p>Hoş geldiniz, @User.Identity?.Name</p>
+    .dashboard-header {
+        background: linear-gradient(120deg, #134e4a, #0f766e);
+        color: white;
+        border-radius: 18px;
+        padding: 35px;
+        margin-bottom: 28px;
+    }
 
-    <div class="alert alert-success">
-        Admin paneline başarıyla giriş yaptınız.
+    .dashboard-header h1 {
+        font-weight: 700;
+        letter-spacing: -1px;
+    }
+
+    .dashboard-header p {
+        color: #ccfbf1;
+    }
+
+    .dashboard-stat {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px;
+        height: 100%;
+    }
+
+    .stat-value {
+        font-size: 30px;
+        font-weight: 700;
+        color: #0f766e;
+    }
+
+    .stat-label {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .section-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .section-description {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .module-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .module-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.09);
+    }
+
+    .module-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        margin-bottom: 18px;
+    }
+
+    .icon-green {
+        background: #ccfbf1;
+        color: #0f766e;
+    }
+
+    .icon-blue {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .icon-orange {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .module-card h5 {
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .module-card p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        flex-grow: 1;
+    }
+
+    .module-button {
+        text-decoration: none;
+        font-weight: 600;
+        color: #0f766e;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 16px;
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .module-button:hover {
+        color: #134e4a;
+    }
+
+    .planned-card {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .planned-card h6 {
+        color: #64748b;
+        font-weight: 600;
+        margin: 12px 0 8px;
+    }
+
+    .planned-icon {
+        font-size: 25px;
+        opacity: 0.65;
+    }
+
+    .planned-status {
+        font-size: 12px;
+        color: #64748b;
+        background: #e2e8f0;
+        padding: 5px 10px;
+        border-radius: 6px;
+        display: inline-block;
+    }
+
+    .dashboard-footer {
+        border-top: 1px solid #e2e8f0;
+        color: #64748b;
+        font-size: 13px;
+        padding: 20px 0;
+        margin-top: 35px;
+        text-align: center;
+    }
+</style>
+
+<div class="container admin-dashboard py-4">
+
+    <!-- KARŞILAMA ALANI -->
+    <div class="dashboard-header">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-9">
+
+                <small class="text-uppercase">
+                    Veteriner Kliniği Yönetim Sistemi
+                </small>
+
+                <h1 class="mt-3">
+                    Yönetim Paneli
+                </h1>
+
+                <p class="mb-2">
+                    Hoş geldiniz, @User.Identity?.Name
+                </p>
+
+                <p class="mb-0">
+                    Klinik operasyonlarını tek bir
+                    merkezden yönetin.
+                </p>
+
+            </div>
+
+            <div class="col-md-3 text-md-end mt-3 mt-md-0">
+
+                <span class="badge bg-light text-dark p-3">
+                    Yönetici Hesabı
+                </span>
+
+            </div>
+
+        </div>
+
     </div>
+
+    <!-- GENEL DURUM -->
+    <div class="row g-3 mb-5">
+
+        <div class="col-md-4">
+            <div class="dashboard-stat">
+                <div class="stat-value">03</div>
+                <div class="stat-label">
+                    Aktif Yönetim Alanı
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-stat">
+                <div class="stat-value">01</div>
+                <div class="stat-label">
+                    Geliştirilen Modül
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-stat">
+                <div class="stat-value">Admin</div>
+                <div class="stat-label">
+                    Kullanıcı Yetkisi
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- KLİNİK YÖNETİMİ -->
+    <h2 class="section-title">
+        Klinik Yönetimi
+    </h2>
+
+    <p class="section-description">
+        Klinik bilgileri ve operasyonel ayarlar
+    </p>
+
+    <div class="row g-4 mb-5">
+
+        <!-- KLİNİK KARTI -->
+        <div class="col-sm-6 col-lg-4">
+
+            <div class="module-card">
+
+                <div class="module-icon icon-green">
+                    🏥
+                </div>
+
+                <h5>Klinik Yönetimi</h5>
+
+                <p>
+                    Klinik bilgilerini ekleyin,
+                    güncelleyin ve mevcut klinik
+                    kayıtlarını yönetin.
+                </p>
+
+                <a asp-controller="Klinik"
+                   asp-action="Index"
+                   class="module-button">
+
+                    Klinikleri Yönet
+                    <span>→</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- HİZMET KARTI -->
+        <div class="col-sm-6 col-lg-4">
+
+            <div class="module-card">
+
+                <div class="module-icon icon-blue">
+                    📋
+                </div>
+
+                <h5>Hizmet Yönetimi</h5>
+
+                <p>
+                    Klinik hizmetlerini, hizmet
+                    ücretlerini ve işlem sürelerini
+                    düzenleyin.
+                </p>
+
+                <a asp-controller="Hizmet"
+                   asp-action="Index"
+                   class="module-button">
+
+                    Hizmetleri Yönet
+                    <span>→</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- ÇALIŞMA SAATLERİ KARTI -->
+        <div class="col-sm-6 col-lg-4">
+
+            <div class="module-card">
+
+                <div class="module-icon icon-orange">
+                    🕒
+                </div>
+
+                <h5>Çalışma Saatleri</h5>
+
+                <p>
+                    Kliniklerin haftalık çalışma
+                    programlarını, açılış ve
+                    kapanış saatlerini belirleyin.
+                </p>
+
+                <a asp-controller="KlinikCalismaSaati"
+                   asp-action="Index"
+                   class="module-button">
+
+                    Çalışma Saatlerini Yönet
+                    <span>→</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- GELECEK MODÜLLER -->
+    <h2 class="section-title">
+        Geliştirilecek Modüller
+    </h2>
+
+    <p class="section-description">
+        Projenin sonraki aşamalarında eklenecek
+        yönetim alanları
+    </p>
+
+    <div class="row g-3">
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="planned-card">
+                <div class="planned-icon">🩺</div>
+                <h6>Veteriner Yönetimi</h6>
+                <span class="planned-status">
+                    Planlandı
+                </span>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="planned-card">
+                <div class="planned-icon">👥</div>
+                <h6>Hayvan Sahibi Yönetimi</h6>
+                <span class="planned-status">
+                    Planlandı
+                </span>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="planned-card">
+                <div class="planned-icon">🐾</div>
+                <h6>Evcil Hayvan Yönetimi</h6>
+                <span class="planned-status">
+                    Planlandı
+                </span>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="planned-card">
+                <div class="planned-icon">💉</div>
+                <h6>Aşı Takip Sistemi</h6>
+                <span class="planned-status">
+                    Planlandı
+                </span>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="planned-card">
+                <div class="planned-icon">📅</div>
+                <h6>Randevu Yönetimi</h6>
+                <span class="planned-status">
+                    Planlandı
+                </span>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="planned-card">
+                <div class="planned-icon">⚙️</div>
+                <h6>REST API ve MCP</h6>
+                <span class="planned-status">
+                    Planlandı
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-footer">
+        Veteriner Kliniği Yönetim Sistemi
+        &bull; Yönetici Paneli
+    </div>
+
 </div>
+

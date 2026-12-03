@@ -1,0 +1,92 @@
+@model IEnumerable<webproglamlamaproje.Models.Klinik>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @TempData["Hata"]
+    </div>
+}
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Basari"]
+    </div>
+}
+
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.KlinikAdi)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Adres)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Telefon)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Email)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AktifMi)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Hizmetler)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CalismaSaatleri)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.KlinikAdi)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Adres)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Telefon)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Email)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.AktifMi)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Hizmetler)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.CalismaSaatleri)
+            </td>
+            <td>
+                    <a asp-action="Edit"
+                       asp-route-klinikid="@item.KlinikId">Düzenle</a>
+
+                    <a asp-action="Details"
+                       asp-route-klinikid="@item.KlinikId">Detay</a>
+
+                    <a asp-action="Delete"
+                       asp-route-klinikid="@item.KlinikId">Sil</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -1,0 +1,50 @@
+@model webproglamlamaproje.Models.Klinik
+
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<h1>Klinik Sil</h1>
+<hr />
+
+<div class="alert alert-warning">
+    Bu kliniği silmek istediğinizden emin misiniz?
+</div>
+
+<dl class="row">
+
+    <dt class="col-sm-3">Klinik Adı</dt>
+    <dd class="col-sm-9">@Model.KlinikAdi</dd>
+
+    <dt class="col-sm-3">Adres</dt>
+    <dd class="col-sm-9">@Model.Adres</dd>
+
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@Model.Telefon</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">
+        @(Model.AktifMi ? "Aktif" : "Pasif")
+    </dd>
+
+</dl>
+
+<form asp-action="Delete"
+      asp-route-klinikid="@Model.KlinikId"
+      method="post">
+
+    <input type="hidden" asp-for="KlinikId" />
+
+    <button type="submit" class="btn btn-danger">
+        Kliniği Sil
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Vazgeç
+    </a>
+
+</form>
+

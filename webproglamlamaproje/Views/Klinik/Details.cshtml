@@ -1,0 +1,39 @@
+@model webproglamlamaproje.Models.Klinik
+
+@{
+    ViewData["Title"] = "Klinik Detayları";
+}
+
+<h1>Klinik Detayları</h1>
+<hr />
+
+<dl class="row">
+
+    <dt class="col-sm-3">Klinik Adı</dt>
+    <dd class="col-sm-9">@Model.KlinikAdi</dd>
+
+    <dt class="col-sm-3">Adres</dt>
+    <dd class="col-sm-9">@Model.Adres</dd>
+
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@Model.Telefon</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">
+        @(Model.AktifMi ? "Aktif" : "Pasif")
+    </dd>
+
+</dl>
+
+<a asp-action="Edit"
+   asp-route-klinikid="@Model.KlinikId"
+   class="btn btn-warning">
+    Düzenle
+</a>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Geri Dön
+</a>

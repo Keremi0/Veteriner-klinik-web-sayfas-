@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace webproglamlamaproje.Data.Migrations
+namespace webproglamlamaproje.Controllers
 {
     [Authorize(Roles = "Member")]
     public class MemberController : Controller

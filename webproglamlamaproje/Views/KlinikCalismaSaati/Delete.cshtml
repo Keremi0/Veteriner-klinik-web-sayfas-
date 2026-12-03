@@ -1,0 +1,58 @@
+@model webproglamlamaproje.Models.KlinikCalismaSaati
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Çalışma Saati Sil";
+    var kultur = new CultureInfo("tr-TR");
+}
+
+<h1>Çalışma Saati Sil</h1>
+<hr />
+
+<div class="alert alert-warning">
+    Bu çalışma saati kaydını silmek istediğinizden
+    emin misiniz?
+</div>
+
+<dl class="row">
+
+    <dt class="col-sm-3">Klinik</dt>
+    <dd class="col-sm-9">@Model.Klinik.KlinikAdi</dd>
+
+    <dt class="col-sm-3">Gün</dt>
+    <dd class="col-sm-9">
+        @kultur.DateTimeFormat.GetDayName(Model.Gun)
+    </dd>
+
+    <dt class="col-sm-3">Açılış Saati</dt>
+    <dd class="col-sm-9">
+        @(Model.KapaliMi ? "-" : Model.AcilisSaati.ToString("HH:mm"))
+    </dd>
+
+    <dt class="col-sm-3">Kapanış Saati</dt>
+    <dd class="col-sm-9">
+        @(Model.KapaliMi ? "-" : Model.KapanisSaati.ToString("HH:mm"))
+    </dd>
+
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">
+        @(Model.KapaliMi ? "Kapalı" : "Açık")
+    </dd>
+
+</dl>
+
+<form asp-action="Delete"
+      asp-route-calismasaatiid="@Model.CalismaSaatiId"
+      method="post">
+
+    <input type="hidden" asp-for="CalismaSaatiId" />
+
+    <button type="submit" class="btn btn-danger">
+        Kaydı Sil
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Vazgeç
+    </a>
+
+</form>

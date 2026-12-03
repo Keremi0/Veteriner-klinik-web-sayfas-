@@ -1,0 +1,76 @@
+@model IEnumerable<webproglamlamaproje.Models.Hizmet>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.HizmetAdi)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Aciklama)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SureDakika)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Ucret)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AktifMi)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.KlinikId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Klinik)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.HizmetAdi)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Aciklama)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SureDakika)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Ucret)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.AktifMi)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Klinik.KlinikAdi)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Klinik)
+            </td>
+            <td>
+                    <a asp-action="Edit"
+                       asp-route-hizmetid="@item.HizmetId">Düzenle</a>
+
+                    <a asp-action="Details"
+                       asp-route-hizmetid="@item.HizmetId">Detay</a>
+
+                    <a asp-action="Delete"
+                       asp-route-hizmetid="@item.HizmetId">Sil</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

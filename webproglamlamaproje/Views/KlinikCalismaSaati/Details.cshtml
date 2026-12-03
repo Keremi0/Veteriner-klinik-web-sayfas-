@@ -1,0 +1,48 @@
+@model webproglamlamaproje.Models.KlinikCalismaSaati
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Çalışma Saati Detayları";
+    var kultur = new CultureInfo("tr-TR");
+}
+
+<h1>Çalışma Saati Detayları</h1>
+<hr />
+
+<dl class="row">
+
+    <dt class="col-sm-3">Klinik</dt>
+    <dd class="col-sm-9">@Model.Klinik.KlinikAdi</dd>
+
+    <dt class="col-sm-3">Gün</dt>
+    <dd class="col-sm-9">
+        @kultur.DateTimeFormat.GetDayName(Model.Gun)
+    </dd>
+
+    <dt class="col-sm-3">Açılış Saati</dt>
+    <dd class="col-sm-9">
+        @(Model.KapaliMi ? "-" : Model.AcilisSaati.ToString("HH:mm"))
+    </dd>
+
+    <dt class="col-sm-3">Kapanış Saati</dt>
+    <dd class="col-sm-9">
+        @(Model.KapaliMi ? "-" : Model.KapanisSaati.ToString("HH:mm"))
+    </dd>
+
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">
+        @(Model.KapaliMi ? "Kapalı" : "Açık")
+    </dd>
+
+</dl>
+
+<a asp-action="Edit"
+   asp-route-calismasaatiid="@Model.CalismaSaatiId"
+   class="btn btn-warning">
+    Düzenle
+</a>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Geri Dön
+</a>
+

@@ -1,0 +1,120 @@
+﻿@model webproglamlamaproje.ViewModels.VeterinerEditViewModel
+
+@{
+    ViewData["Title"] = "Veteriner Düzenle";
+}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold">Veteriner Düzenle</h2>
+    <p class="text-muted">
+        Veteriner bilgilerini ve hesap durumunu güncelleyin.
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form asp-action="Edit"
+                  asp-route-id="@Model.VeterinerId"
+                  method="post">
+
+                <input type="hidden" asp-for="VeterinerId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="Ad"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Soyad"></label>
+                        <input asp-for="Soyad" class="form-control" />
+                        <span asp-validation-for="Soyad"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Telefon"></label>
+                        <input asp-for="Telefon"
+                               class="form-control" />
+                        <span asp-validation-for="Telefon"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="UzmanlikAlani"></label>
+                        <input asp-for="UzmanlikAlani"
+                               class="form-control" />
+                        <span asp-validation-for="UzmanlikAlani"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label asp-for="KlinikId"></label>
+
+                        <select asp-for="KlinikId"
+                                asp-items="ViewBag.KlinikId"
+                                class="form-select">
+                            <option value="">Klinik seçiniz</option>
+                        </select>
+
+                        <span asp-validation-for="KlinikId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label asp-for="Ozgecmis"></label>
+                        <textarea asp-for="Ozgecmis"
+                                  class="form-control"
+                                  rows="4"></textarea>
+                        <span asp-validation-for="Ozgecmis"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="form-check form-switch">
+
+                            <input asp-for="AktifMi"
+                                   class="form-check-input" />
+
+                            <label asp-for="AktifMi"
+                                   class="form-check-label"></label>
+
+                        </div>
+
+                        <small class="text-muted">
+                            Pasif hesaplar sisteme giriş yapamaz.
+                        </small>
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <button type="submit" class="btn btn-success">
+                    Değişiklikleri Kaydet
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Vazgeç
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

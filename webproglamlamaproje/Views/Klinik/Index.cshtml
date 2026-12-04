@@ -1,92 +1,145 @@
 @model IEnumerable<webproglamlamaproje.Models.Klinik>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Klinik Yönetimi";
+    var klinikler = Model.ToList();
+    var aktifSayisi = klinikler.Count(k => k.AktifMi);
 }
 
-<h1>Index</h1>
+<style>
+    .klinik-ui { color: #1e293b; }
+    .klinik-ui .klinik-header {
+        background: linear-gradient(120deg, #134e4a, #0f766e);
+        color: #fff; border-radius: 1rem; padding: 1.75rem;
+    }
+    .klinik-ui .klinik-header p { color: #ccfbf1; }
+    .klinik-ui .klinik-card {
+        background: #fff; border: 1px solid #e2e8f0;
+        border-radius: 1rem; box-shadow: 0 4px 18px rgba(15,23,42,.045);
+    }
+    .klinik-ui .klinik-stat { font-size: 1.8rem; font-weight: 700; color: #0f766e; }
+    .klinik-ui .klinik-primary {
+        color: #fff; background: #0f766e; border-color: #0f766e;
+    }
+    .klinik-ui .klinik-primary:hover, .klinik-ui .klinik-primary:focus {
+        color: #fff; background: #134e4a; border-color: #134e4a;
+    }
+    .klinik-ui .form-control:focus, .klinik-ui .form-check-input:focus {
+        border-color: #0f766e; box-shadow: 0 0 0 .2rem rgba(15,118,110,.15);
+    }
+    .klinik-ui .form-check-input:checked {
+        background-color: #0f766e; border-color: #0f766e;
+    }
+    .klinik-ui .klinik-status {
+        display: inline-block; padding: .35rem .7rem; border-radius: 2rem;
+        font-size: .8rem; font-weight: 600; white-space: nowrap;
+    }
+    .klinik-ui .klinik-active { background: #d1fae5; color: #065f46; }
+    .klinik-ui .klinik-inactive { background: #e2e8f0; color: #475569; }
+    .klinik-ui .klinik-table th {
+        background: #f1f5f9; color: #475569; font-size: .82rem;
+        font-weight: 600; white-space: nowrap;
+    }
+    .klinik-ui .klinik-table td { padding: .9rem .75rem; vertical-align: middle; }
+    .klinik-ui .klinik-wrap { overflow-wrap: anywhere; }
+    .klinik-ui .validation-summary-valid, .klinik-ui .field-validation-valid { display: none; }
+</style>
 
+<div class="container klinik-ui py-4">
+    <header class="klinik-header mb-4">
+        <p class="small text-uppercase mb-2">Yönetim paneli / Klinikler</p>
+        <h1 class="h2 fw-bold mb-2">Klinik Yönetimi</h1>
+        <p class="mb-0">Klinik bilgilerini tek bir merkezden yönetin.</p>
+    </header>
 
-@if (TempData["Hata"] != null)
-{
-    <div class="alert alert-danger" role="alert">
-        @TempData["Hata"]
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger" role="alert">@TempData["Hata"]</div>
+    }
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success" role="status">@TempData["Basari"]</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-4">
+            <div class="klinik-card p-4 h-100">
+                <div class="text-muted small">Toplam Klinik</div>
+                <div class="klinik-stat">@klinikler.Count</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="klinik-card p-4 h-100">
+                <div class="text-muted small">Aktif Klinik</div>
+                <div class="klinik-stat text-success">@aktifSayisi</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="klinik-card p-4 h-100">
+                <div class="text-muted small">Pasif Klinik</div>
+                <div class="klinik-stat text-secondary">@(klinikler.Count - aktifSayisi)</div>
+            </div>
+        </div>
     </div>
-}
 
-@if (TempData["Basari"] != null)
-{
-    <div class="alert alert-success" role="alert">
-        @TempData["Basari"]
-    </div>
-}
+    <section class="klinik-card overflow-hidden">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-4">
+            <div>
+                <h2 class="h5 fw-bold mb-1">Klinik Listesi</h2>
+                <p class="text-muted small mb-0">Kayıtlı klinikler ve iletişim bilgileri.</p>
+            </div>
+            <a asp-action="Create" class="btn klinik-primary">+ Yeni Klinik Ekle</a>
+        </div>
 
+        <div class="table-responsive">
+            <table class="table table-hover klinik-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="ps-4">Klinik / Adres</th>
+                        <th scope="col">İletişim</th>
+                        <th scope="col">Durum</th>
+                        <th scope="col" class="pe-4">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in klinikler)
+                    {
+                        <tr>
+                            <td class="ps-4 klinik-wrap" style="min-width: 180px;">
+                                <div class="fw-semibold">@item.KlinikAdi</div>
+                                <div class="small text-muted">@item.Adres</div>
+                            </td>
+                            <td class="klinik-wrap" style="min-width: 160px;">
+                                <div>@item.Telefon</div>
+                                <div class="small text-muted">@(string.IsNullOrWhiteSpace(item.Email) ? "E-posta belirtilmemiş" : item.Email)</div>
+                            </td>
+                            <td><span class="klinik-status @(item.AktifMi ? "klinik-active" : "klinik-inactive")">@(item.AktifMi ? "Aktif" : "Pasif")</span></td>
+                            <td class="pe-4">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-action="Details" asp-route-klinikid="@item.KlinikId"
+                                       class="btn btn-outline-success btn-sm">Detay</a>
+                                    <a asp-action="Edit" asp-route-klinikid="@item.KlinikId"
+                                       class="btn btn-outline-secondary btn-sm">Düzenle</a>
+                                    <a asp-action="Delete" asp-route-klinikid="@item.KlinikId"
+                                       class="btn btn-outline-danger btn-sm">Sil</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (klinikler.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted p-5">
+                                Henüz klinik kaydı bulunmuyor.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.KlinikAdi)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Adres)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Telefon)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.AktifMi)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Hizmetler)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.CalismaSaatleri)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.KlinikAdi)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Adres)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Telefon)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.AktifMi)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Hizmetler)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.CalismaSaatleri)
-            </td>
-            <td>
-                    <a asp-action="Edit"
-                       asp-route-klinikid="@item.KlinikId">Düzenle</a>
-
-                    <a asp-action="Details"
-                       asp-route-klinikid="@item.KlinikId">Detay</a>
-
-                    <a asp-action="Delete"
-                       asp-route-klinikid="@item.KlinikId">Sil</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary mt-4">
+        &larr; Admin Paneline Dön
+    </a>
+</div>

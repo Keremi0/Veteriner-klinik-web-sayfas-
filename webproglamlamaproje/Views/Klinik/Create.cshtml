@@ -1,56 +1,111 @@
 @model webproglamlamaproje.Models.Klinik
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Yeni Klinik Ekle";
 }
 
-<h1>Create</h1>
+<style>
+    .klinik-ui { color: #1e293b; }
+    .klinik-ui .klinik-header {
+        background: linear-gradient(120deg, #134e4a, #0f766e);
+        color: #fff; border-radius: 1rem; padding: 1.75rem;
+    }
+    .klinik-ui .klinik-header p { color: #ccfbf1; }
+    .klinik-ui .klinik-card {
+        background: #fff; border: 1px solid #e2e8f0;
+        border-radius: 1rem; box-shadow: 0 4px 18px rgba(15,23,42,.045);
+    }
+    .klinik-ui .klinik-stat { font-size: 1.8rem; font-weight: 700; color: #0f766e; }
+    .klinik-ui .klinik-primary {
+        color: #fff; background: #0f766e; border-color: #0f766e;
+    }
+    .klinik-ui .klinik-primary:hover, .klinik-ui .klinik-primary:focus {
+        color: #fff; background: #134e4a; border-color: #134e4a;
+    }
+    .klinik-ui .form-control:focus, .klinik-ui .form-check-input:focus {
+        border-color: #0f766e; box-shadow: 0 0 0 .2rem rgba(15,118,110,.15);
+    }
+    .klinik-ui .form-check-input:checked {
+        background-color: #0f766e; border-color: #0f766e;
+    }
+    .klinik-ui .klinik-status {
+        display: inline-block; padding: .35rem .7rem; border-radius: 2rem;
+        font-size: .8rem; font-weight: 600; white-space: nowrap;
+    }
+    .klinik-ui .klinik-active { background: #d1fae5; color: #065f46; }
+    .klinik-ui .klinik-inactive { background: #e2e8f0; color: #475569; }
+    .klinik-ui .klinik-table th {
+        background: #f1f5f9; color: #475569; font-size: .82rem;
+        font-weight: 600; white-space: nowrap;
+    }
+    .klinik-ui .klinik-table td { padding: .9rem .75rem; vertical-align: middle; }
+    .klinik-ui .klinik-wrap { overflow-wrap: anywhere; }
+    .klinik-ui .validation-summary-valid, .klinik-ui .field-validation-valid { display: none; }
+</style>
 
-<h4>Klinik</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="container klinik-ui py-4">
+    <header class="klinik-header mb-4">
+        <p class="small text-uppercase mb-2">Yönetim paneli / Klinikler</p>
+        <h1 class="h2 fw-bold mb-2">Yeni Klinik Ekle</h1>
+        <p class="mb-0">Yeni bir klinik kaydı oluşturun ve iletişim bilgilerini tanımlayın.</p>
+    </header>
 
-            <div class="form-group">
-                <label asp-for="KlinikAdi" class="control-label"></label>
-                <input asp-for="KlinikAdi" class="form-control" />
-                <span asp-validation-for="KlinikAdi" class="text-danger"></span>
-            </div>
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+            <section class="klinik-card p-3 p-md-4">
+                <h2 class="h5 fw-bold mb-1">Klinik Bilgileri</h2>
+                <p class="text-muted small mb-4">Klinik adı, adres ve telefon zorunludur.</p>
 
-            <div class="form-group">
-                <label asp-for="Adres" class="control-label"></label>
-                <input asp-for="Adres" class="form-control" />
-                <span asp-validation-for="Adres" class="text-danger"></span>
-            </div>
+                <form asp-action="Create" method="post" asp-antiforgery="true">
+                    <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
 
-            <div class="form-group">
-                <label asp-for="Telefon" class="control-label"></label>
-                <input asp-for="Telefon" class="form-control" />
-                <span asp-validation-for="Telefon" class="text-danger"></span>
-            </div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="KlinikAdi" class="form-label fw-semibold">Klinik Adı</label>
+                            <input asp-for="KlinikAdi" class="form-control" placeholder="Klinik adını giriniz" />
+                            <span asp-validation-for="KlinikAdi" class="text-danger small"></span>
+                        </div>
 
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
+                        <div class="col-md-6">
+                            <label asp-for="Telefon" class="form-label fw-semibold">Telefon</label>
+                            <input asp-for="Telefon" class="form-control" autocomplete="tel" placeholder="05xx xxx xx xx" />
+                            <span asp-validation-for="Telefon" class="text-danger small"></span>
+                        </div>
 
-            <div class="form-group">
-                <label asp-for="AktifMi" class="control-label"></label>
-                <input asp-for="AktifMi" class="form-check-input" />
-                <span asp-validation-for="AktifMi" class="text-danger"></span>
-            </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold">E-posta</label>
+                            <input asp-for="Email" class="form-control" autocomplete="email" placeholder="klinik@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
 
-            
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+                        <div class="col-12">
+                            <label asp-for="Adres" class="form-label fw-semibold">Adres</label>
+                            <textarea asp-for="Adres" class="form-control" rows="3" placeholder="Kliniğin açık adresi"></textarea>
+                            <span asp-validation-for="Adres" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="bg-light rounded-3 p-3">
+                                <div class="form-check form-switch">
+                                    <input asp-for="AktifMi" class="form-check-input" role="switch" />
+                                    <label asp-for="AktifMi" class="form-check-label fw-semibold">Aktif Klinik</label>
+                                </div>
+                                <div class="text-muted small mt-1">Kliniğin aktiflik durumunu belirleyin.</div>
+                                <span asp-validation-for="AktifMi" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-top mt-4 pt-3 d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn klinik-primary px-4">Kliniği Kaydet</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </section>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

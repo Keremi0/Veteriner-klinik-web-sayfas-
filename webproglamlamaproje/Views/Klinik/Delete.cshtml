@@ -4,47 +4,82 @@
     ViewData["Title"] = "Klinik Sil";
 }
 
-<h1>Klinik Sil</h1>
-<hr />
+<style>
+    .klinik-ui { color: #1e293b; }
+    .klinik-ui .klinik-header {
+        background: linear-gradient(120deg, #134e4a, #0f766e);
+        color: #fff; border-radius: 1rem; padding: 1.75rem;
+    }
+    .klinik-ui .klinik-header p { color: #ccfbf1; }
+    .klinik-ui .klinik-card {
+        background: #fff; border: 1px solid #e2e8f0;
+        border-radius: 1rem; box-shadow: 0 4px 18px rgba(15,23,42,.045);
+    }
+    .klinik-ui .klinik-stat { font-size: 1.8rem; font-weight: 700; color: #0f766e; }
+    .klinik-ui .klinik-primary {
+        color: #fff; background: #0f766e; border-color: #0f766e;
+    }
+    .klinik-ui .klinik-primary:hover, .klinik-ui .klinik-primary:focus {
+        color: #fff; background: #134e4a; border-color: #134e4a;
+    }
+    .klinik-ui .form-control:focus, .klinik-ui .form-check-input:focus {
+        border-color: #0f766e; box-shadow: 0 0 0 .2rem rgba(15,118,110,.15);
+    }
+    .klinik-ui .form-check-input:checked {
+        background-color: #0f766e; border-color: #0f766e;
+    }
+    .klinik-ui .klinik-status {
+        display: inline-block; padding: .35rem .7rem; border-radius: 2rem;
+        font-size: .8rem; font-weight: 600; white-space: nowrap;
+    }
+    .klinik-ui .klinik-active { background: #d1fae5; color: #065f46; }
+    .klinik-ui .klinik-inactive { background: #e2e8f0; color: #475569; }
+    .klinik-ui .klinik-table th {
+        background: #f1f5f9; color: #475569; font-size: .82rem;
+        font-weight: 600; white-space: nowrap;
+    }
+    .klinik-ui .klinik-table td { padding: .9rem .75rem; vertical-align: middle; }
+    .klinik-ui .klinik-wrap { overflow-wrap: anywhere; }
+    .klinik-ui .validation-summary-valid, .klinik-ui .field-validation-valid { display: none; }
+</style>
 
-<div class="alert alert-warning">
-    Bu kliniği silmek istediğinizden emin misiniz?
+<div class="container klinik-ui py-4">
+    <header class="klinik-header mb-4">
+        <p class="small text-uppercase mb-2">Yönetim paneli / Klinikler</p>
+        <h1 class="h2 fw-bold mb-2">Klinik Sil</h1>
+        <p class="mb-0">Silme işlemini tamamlamadan önce klinik bilgilerini kontrol edin.</p>
+    </header>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+            <div class="alert alert-danger" role="alert">
+                <h2 class="h6 fw-bold">Kalıcı silme işlemi</h2>
+                <p class="mb-0">Bu kliniği silmek istediğinizden emin misiniz? İlişkili kayıtları bulunan kliniklerin silinmesi mevcut veri koruma kurallarıyla engellenir.</p>
+            </div>
+            <section class="klinik-card p-3 p-md-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                    <h2 class="h4 fw-bold mb-0 klinik-wrap">@Model.KlinikAdi</h2>
+                    <span class="klinik-status @(Model.AktifMi ? "klinik-active" : "klinik-inactive")">@(Model.AktifMi ? "Aktif" : "Pasif")</span>
+                </div>
+                <dl class="row g-3 mb-0">
+                    <dt class="col-sm-3 text-muted">Klinik Adı</dt>
+                    <dd class="col-sm-9 klinik-wrap">@Model.KlinikAdi</dd>
+                    <dt class="col-sm-3 text-muted">Adres</dt>
+                    <dd class="col-sm-9 klinik-wrap">@Model.Adres</dd>
+                    <dt class="col-sm-3 text-muted">Telefon</dt>
+                    <dd class="col-sm-9 klinik-wrap">@Model.Telefon</dd>
+                    <dt class="col-sm-3 text-muted">E-posta</dt>
+                    <dd class="col-sm-9 klinik-wrap">@(string.IsNullOrWhiteSpace(Model.Email) ? "Belirtilmemiş" : Model.Email)</dd>
+                </dl>
+
+                <form asp-controller="Klinik" asp-action="Delete"
+                      asp-route-klinikid="@Model.KlinikId" method="post" asp-antiforgery="true"
+                      class="border-top mt-4 pt-3 d-flex flex-wrap gap-2">
+                    <input type="hidden" asp-for="KlinikId" />
+                    <button type="submit" class="btn btn-danger">Kliniği Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </section>
+        </div>
+    </div>
 </div>
-
-<dl class="row">
-
-    <dt class="col-sm-3">Klinik Adı</dt>
-    <dd class="col-sm-9">@Model.KlinikAdi</dd>
-
-    <dt class="col-sm-3">Adres</dt>
-    <dd class="col-sm-9">@Model.Adres</dd>
-
-    <dt class="col-sm-3">Telefon</dt>
-    <dd class="col-sm-9">@Model.Telefon</dd>
-
-    <dt class="col-sm-3">Email</dt>
-    <dd class="col-sm-9">@Model.Email</dd>
-
-    <dt class="col-sm-3">Durum</dt>
-    <dd class="col-sm-9">
-        @(Model.AktifMi ? "Aktif" : "Pasif")
-    </dd>
-
-</dl>
-
-<form asp-action="Delete"
-      asp-route-klinikid="@Model.KlinikId"
-      method="post">
-
-    <input type="hidden" asp-for="KlinikId" />
-
-    <button type="submit" class="btn btn-danger">
-        Kliniği Sil
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Vazgeç
-    </a>
-
-</form>
-

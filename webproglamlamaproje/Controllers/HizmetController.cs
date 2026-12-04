@@ -1,188 +1,253 @@
 
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using webproglamlamaproje.Models;
-using webproglamlamaproje.Data;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using webproglamlamaproje.Data;
+using webproglamlamaproje.Models;
 
-[Authorize(Roles = "Admin")]
-public class HizmetController : Controller
+namespace webproglamlamaproje.Controllers
 {
-    private readonly ApplicationDbContext _context;
-
-    public HizmetController(ApplicationDbContext context)
+    [Authorize(Roles = "Admin")]
+    public class HizmetController : Controller
     {
-        _context = context;
-    }
+        private readonly ApplicationDbContext _context;
 
-    // GET: HIZMETS
-    public async Task<IActionResult> Index()    
-    {
-        var hizmetler = _context.Hizmetler.Include(h => h.Klinik);
-
-        return View(await _context.Hizmetler.ToListAsync());
-    }
-
-    // GET: HIZMETS/Details/5
-    public async Task<IActionResult> Details(int? hizmetid)
-    {
-        if (hizmetid == null)
+        public HizmetController(ApplicationDbContext context)
         {
-            return NotFound();
+            _context = context;
         }
 
-        var hizmet = await _context.Hizmetler
-            .FirstOrDefaultAsync(m => m.HizmetId == hizmetid);
-        if (hizmet == null)
+        // Hizmetleri listele
+        public async Task<IActionResult> Index()
         {
-            return NotFound();
+            var hizmetler = await _context.Hizmetler
+                .AsNoTracking()
+                .Include(h => h.Klinik)
+                .OrderBy(h => h.Klinik.KlinikAdi)
+                .ThenBy(h => h.HizmetAdi)
+                .ToListAsync();
+
+            return View(hizmetler);
         }
 
-        return View(hizmet);
-    }
-
-    // GET: HIZMETS/Create
-    public IActionResult Create()
-    {
-        ViewData["KlinikId"] = new SelectList(
-        _context.Klinikler,
-        "KlinikId",
-        "KlinikAdi");
-
-        return View();
-    }
-
-    // POST: HIZMETS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("HizmetId,HizmetAdi,Aciklama,SureDakika,Ucret,AktifMi,KlinikId,Klinik")] Hizmet hizmet)
-    {
-        if (!await _context.Klinikler.AnyAsync(k => k.KlinikId == hizmet.KlinikId))
+        // Hizmet detayları
+        [HttpGet]
+        public async Task<IActionResult> Details(int hizmetid)
         {
-            ModelState.AddModelError(
-                nameof(Hizmet.KlinikId),
-                "Geçerli bir klinik seçmelisiniz.");
+            var hizmet = await _context.Hizmetler
+                .AsNoTracking()
+                .Include(h => h.Klinik)
+                .FirstOrDefaultAsync(h => h.HizmetId == hizmetid);
+
+            if (hizmet == null)
+                return NotFound();
+
+            return View(hizmet);
         }
 
-        if (ModelState.IsValid)
+        // Hizmet ekleme formu
+        [HttpGet]
+        public IActionResult Create()
         {
-            _context.Add(hizmet);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            KlinikListesiOlustur();
+
+            return View(new Hizmet());
         }
 
-        ViewData["KlinikId"] = new SelectList(
-        _context.Klinikler,
-        "KlinikId",
-        "KlinikAdi",
-        hizmet.KlinikId);
-
-        return View(hizmet);
-    }
-
-    // GET: HIZMETS/Edit/5
-    public async Task<IActionResult> Edit(int? hizmetid)
-    {
-        if (hizmetid == null)
+        // Yeni hizmet oluştur
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(
+            [Bind("HizmetAdi,Aciklama,SureDakika,Ucret,AktifMi,KlinikId")]
+            Hizmet hizmet)
         {
-            return NotFound();
+            await KlinikDogrula(hizmet.KlinikId);
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.Hizmetler.Add(hizmet);
+                    await _context.SaveChangesAsync();
+
+                    TempData["Basari"] =
+                        "Hizmet başarıyla oluşturuldu.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Hizmet kaydedilemedi.");
+                }
+            }
+
+            KlinikListesiOlustur(hizmet.KlinikId);
+
+            return View(hizmet);
         }
 
-        var hizmet = await _context.Hizmetler.FindAsync(hizmetid);
-        if (hizmet == null)
+        // Hizmet düzenleme formu
+        [HttpGet]
+        public async Task<IActionResult> Edit(int hizmetid)
         {
-            return NotFound();
-        }
-        return View(hizmet);
-    }
+            var hizmet = await _context.Hizmetler
+                .FindAsync(hizmetid);
 
-    // POST: HIZMETS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? hizmetid, [Bind("HizmetId,HizmetAdi,Aciklama,SureDakika,Ucret,AktifMi,KlinikId,Klinik")] Hizmet hizmet)
-    {
-        if (hizmetid != hizmet.HizmetId)
-        {
-            return NotFound();
+            if (hizmet == null)
+                return NotFound();
+
+            KlinikListesiOlustur(hizmet.KlinikId);
+
+            return View(hizmet);
         }
 
-        if (!await _context.Klinikler.AnyAsync( k => k.KlinikId == hizmet.KlinikId))
+        // Hizmet bilgilerini güncelle
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int hizmetid,
+            [Bind("HizmetId,HizmetAdi,Aciklama,SureDakika,Ucret,AktifMi,KlinikId")]
+            Hizmet hizmet)
         {
-            ModelState.AddModelError(
-                nameof(Hizmet.KlinikId),
-                "Geçerli bir klinik seçmelisiniz.");
+            if (hizmetid != hizmet.HizmetId)
+                return NotFound();
+
+            var mevcutHizmet = await _context.Hizmetler
+                .FindAsync(hizmetid);
+
+            if (mevcutHizmet == null)
+                return NotFound();
+
+            await KlinikDogrula(hizmet.KlinikId);
+
+            // Hizmetin klinik değişikliğini kontrol et
+            bool uyumsuzVeterinerVar =
+                await _context.VeterinerHizmetleri.AnyAsync(vh =>
+                    vh.HizmetId == hizmet.HizmetId &&
+                    vh.Veteriner.KlinikId != hizmet.KlinikId);
+
+            if (uyumsuzVeterinerVar)
+            {
+                ModelState.AddModelError(
+                    nameof(Hizmet.KlinikId),
+                    "Bu hizmet mevcut veteriner atamaları nedeniyle başka bir kliniğe taşınamaz.");
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    mevcutHizmet.HizmetAdi = hizmet.HizmetAdi;
+                    mevcutHizmet.Aciklama = hizmet.Aciklama;
+                    mevcutHizmet.SureDakika = hizmet.SureDakika;
+                    mevcutHizmet.Ucret = hizmet.Ucret;
+                    mevcutHizmet.AktifMi = hizmet.AktifMi;
+                    mevcutHizmet.KlinikId = hizmet.KlinikId;
+
+                    await _context.SaveChangesAsync();
+
+                    TempData["Basari"] =
+                        "Hizmet başarıyla güncellendi.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Hizmet güncellenemedi.");
+                }
+            }
+
+            KlinikListesiOlustur(hizmet.KlinikId);
+
+            return View(hizmet);
         }
 
-        if (ModelState.IsValid)
+        // Hizmet silme onay sayfası
+        [HttpGet]
+        public async Task<IActionResult> Delete(int hizmetid)
         {
+            var hizmet = await _context.Hizmetler
+                .AsNoTracking()
+                .Include(h => h.Klinik)
+                .FirstOrDefaultAsync(h => h.HizmetId == hizmetid);
+
+            if (hizmet == null)
+                return NotFound();
+
+            return View(hizmet);
+        }
+
+        // Hizmeti sil
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int hizmetid)
+        {
+            var hizmet = await _context.Hizmetler
+                .FindAsync(hizmetid);
+
+            if (hizmet == null)
+                return NotFound();
+
+            // Veteriner ilişkisini kontrol et
+            bool veterinerVar =
+                await _context.VeterinerHizmetleri
+                    .AnyAsync(vh => vh.HizmetId == hizmetid);
+
+            if (veterinerVar)
+            {
+                TempData["Hata"] =
+                    "Bu hizmet bir veterinere atanmış olduğu için silinemez.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             try
             {
-                _context.Update(hizmet);
+                _context.Hizmetler.Remove(hizmet);
                 await _context.SaveChangesAsync();
+
+                TempData["Basari"] =
+                    "Hizmet başarıyla silindi.";
             }
-            catch (DbUpdateConcurrencyException)
+            catch (DbUpdateException)
             {
-                if (!HizmetExists(hizmet.HizmetId))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                TempData["Hata"] =
+                    "Hizmet silinemedi. İlişkili kayıtları kontrol ediniz.";
             }
+
             return RedirectToAction(nameof(Index));
         }
 
-        ViewData["KlinikId"] = new SelectList(
-        _context.Klinikler,
-        "KlinikId",
-        "KlinikAdi",
-        hizmet.KlinikId);
-
-        return View(hizmet);
-    }
-
-    // GET: HIZMETS/Delete/5
-    public async Task<IActionResult> Delete(int? hizmetid)
-    {
-        if (hizmetid == null)
+        // Klinik seçim listesini oluştur
+        private void KlinikListesiOlustur(
+            int? seciliKlinikId = null)
         {
-            return NotFound();
+            ViewData["KlinikId"] = new SelectList(
+                _context.Klinikler
+                    .AsNoTracking()
+                    .OrderBy(k => k.KlinikAdi),
+                "KlinikId",
+                "KlinikAdi",
+                seciliKlinikId);
         }
 
-        var hizmet = await _context.Hizmetler
-            .FirstOrDefaultAsync(m => m.HizmetId == hizmetid);
-        if (hizmet == null)
+        // Klinik ID değerini doğrula
+        private async Task KlinikDogrula(int klinikId)
         {
-            return NotFound();
+            bool klinikVar = await _context.Klinikler
+                .AnyAsync(k => k.KlinikId == klinikId);
+
+            if (!klinikVar)
+            {
+                ModelState.AddModelError(
+                    nameof(Hizmet.KlinikId),
+                    "Geçerli bir klinik seçmelisiniz.");
+            }
         }
-
-        return View(hizmet);
-    }
-
-    // POST: HIZMETS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? hizmetid)
-    {
-        var hizmet = await _context.Hizmetler.FindAsync(hizmetid);
-        if (hizmet != null)
-        {
-            _context.Hizmetler.Remove(hizmet);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    private bool HizmetExists(int? hizmetid)
-    {
-        return _context.Hizmetler.Any(e => e.HizmetId == hizmetid);
     }
 }

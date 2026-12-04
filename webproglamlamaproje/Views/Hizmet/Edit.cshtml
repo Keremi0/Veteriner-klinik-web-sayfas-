@@ -1,64 +1,105 @@
 @model webproglamlamaproje.Models.Hizmet
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Hizmet Düzenle";
 }
 
-<h1>Edit</h1>
+<div class="container py-4">
 
-<h4>Hizmet</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="HizmetId" />
-            <div class="form-group">
-                <label asp-for="HizmetAdi" class="control-label"></label>
-                <input asp-for="HizmetAdi" class="form-control" />
-                <span asp-validation-for="HizmetAdi" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Aciklama" class="control-label"></label>
-                <input asp-for="Aciklama" class="form-control" />
-                <span asp-validation-for="Aciklama" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SureDakika" class="control-label"></label>
-                <input asp-for="SureDakika" class="form-control" />
-                <span asp-validation-for="SureDakika" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Ucret" class="control-label"></label>
-                <input asp-for="Ucret" class="form-control" />
-                <span asp-validation-for="Ucret" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="AktifMi" class="control-label"></label>
-                <input asp-for="AktifMi" class="form-check-input" />
-                <span asp-validation-for="AktifMi" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="KlinikId" class="control-label"></label>
-                <input asp-for="KlinikId" class="form-control" />
-                <span asp-validation-for="KlinikId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Klinik" class="control-label"></label>
-                <input asp-for="Klinik" class="form-control" />
-                <span asp-validation-for="Klinik" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+    <h2 class="fw-bold">Hizmet Düzenle</h2>
+    <p class="text-muted">Mevcut hizmet bilgilerini güncelleyin.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form asp-action="Edit"
+                  asp-route-hizmetid="@Model.HizmetId"
+                  method="post">
+
+                <input type="hidden" asp-for="HizmetId" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="HizmetAdi"></label>
+                    <input asp-for="HizmetAdi" class="form-control" />
+                    <span asp-validation-for="HizmetAdi"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Aciklama"></label>
+                    <textarea asp-for="Aciklama"
+                              class="form-control"
+                              rows="3"></textarea>
+                    <span asp-validation-for="Aciklama"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SureDakika"></label>
+                        <input asp-for="SureDakika"
+                               class="form-control" />
+                        <span asp-validation-for="SureDakika"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Ucret"></label>
+                        <input asp-for="Ucret"
+                               class="form-control" />
+                        <span asp-validation-for="Ucret"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="KlinikId">Klinik</label>
+
+                    <select asp-for="KlinikId"
+                            asp-items="ViewBag.KlinikId"
+                            class="form-select">
+
+                        <option value="">Klinik seçiniz</option>
+
+                    </select>
+
+                    <span asp-validation-for="KlinikId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="AktifMi"
+                           class="form-check-input" />
+                    <label asp-for="AktifMi"
+                           class="form-check-label">
+                        Aktif Hizmet
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Değişiklikleri Kaydet
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Vazgeç
+                </a>
+
+            </form>
+
+        </div>
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }
+

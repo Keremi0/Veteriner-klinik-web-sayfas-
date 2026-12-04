@@ -13,6 +13,12 @@ namespace webproglamlamaproje.Data
         public DbSet<KlinikCalismaSaati> KlinikCalismaSaatleri
         { get; set; }
 
+        public DbSet<Veteriner> Veterinerler { get; set; }
+
+        public DbSet<VeterinerHizmet> VeterinerHizmetleri { get; set; }
+
+        public DbSet<VeterinerMusaitlik> VeterinerMusaitlikleri { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -35,6 +41,60 @@ namespace webproglamlamaproje.Data
                 .WithMany(k => k.CalismaSaatleri)
                 .HasForeignKey(c => c.KlinikId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+
+            // Veteriner - Identity kullanıcı ilişkisi
+            builder.Entity<Veteriner>()
+                .HasOne(v => v.User)
+                .WithOne()
+                .HasForeignKey<Veteriner>(v => v.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Veteriner - Klinik ilişkisi
+            builder.Entity<Veteriner>()
+                .HasOne(v => v.Klinik)
+                .WithMany()
+                .HasForeignKey(v => v.KlinikId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // VeterinerHizmet birleşik birincil anahtarı
+            builder.Entity<VeterinerHizmet>()
+                .HasKey(vh => new
+                {
+                    vh.VeterinerId,
+                    vh.HizmetId
+                });
+
+            // Veteriner - VeterinerHizmet ilişkisi
+            builder.Entity<VeterinerHizmet>()
+                .HasOne(vh => vh.Veteriner)
+                .WithMany(v => v.VeterinerHizmetleri)
+                .HasForeignKey(vh => vh.VeterinerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Hizmet - VeterinerHizmet ilişkisi
+            builder.Entity<VeterinerHizmet>()
+                .HasOne(vh => vh.Hizmet)
+                .WithMany()
+                .HasForeignKey(vh => vh.HizmetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Veteriner - Müsaitlik ilişkisi
+            builder.Entity<VeterinerMusaitlik>()
+                .HasOne(vm => vm.Veteriner)
+                .WithMany(v => v.Musaitlikler)
+                .HasForeignKey(vm => vm.VeterinerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Aynı veterinere aynı gün için tek kayıt
+            builder.Entity<VeterinerMusaitlik>()
+                .HasIndex(vm => new
+                {
+                    vm.VeterinerId,
+                    vm.Gun
+                })
+                .IsUnique();
+
         }
     }
 }

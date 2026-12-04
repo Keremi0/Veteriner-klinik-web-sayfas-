@@ -326,6 +326,103 @@ namespace webproglamlamaproje.Data.Migrations
                     b.ToTable("KlinikCalismaSaatleri");
                 });
 
+            modelBuilder.Entity("webproglamlamaproje.Models.Veteriner", b =>
+                {
+                    b.Property<int>("VeterinerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VeterinerId"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("AktifMi")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Ozgecmis")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Soyad")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Telefon")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UzmanlikAlani")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("VeterinerId");
+
+                    b.HasIndex("KlinikId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Veterinerler");
+                });
+
+            modelBuilder.Entity("webproglamlamaproje.Models.VeterinerHizmet", b =>
+                {
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("int");
+
+                    b.HasKey("VeterinerId", "HizmetId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.ToTable("VeterinerHizmetleri");
+                });
+
+            modelBuilder.Entity("webproglamlamaproje.Models.VeterinerMusaitlik", b =>
+                {
+                    b.Property<int>("MusaitlikId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MusaitlikId"));
+
+                    b.Property<TimeOnly>("BaslangicSaati")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly>("BitisSaati")
+                        .HasColumnType("time");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IzinliMi")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MusaitlikId");
+
+                    b.HasIndex("VeterinerId", "Gun")
+                        .IsUnique();
+
+                    b.ToTable("VeterinerMusaitlikleri");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -399,11 +496,67 @@ namespace webproglamlamaproje.Data.Migrations
                     b.Navigation("Klinik");
                 });
 
+            modelBuilder.Entity("webproglamlamaproje.Models.Veteriner", b =>
+                {
+                    b.HasOne("webproglamlamaproje.Models.Klinik", "Klinik")
+                        .WithMany()
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithOne()
+                        .HasForeignKey("webproglamlamaproje.Models.Veteriner", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("webproglamlamaproje.Models.VeterinerHizmet", b =>
+                {
+                    b.HasOne("webproglamlamaproje.Models.Hizmet", "Hizmet")
+                        .WithMany()
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("webproglamlamaproje.Models.Veteriner", "Veteriner")
+                        .WithMany("VeterinerHizmetleri")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hizmet");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("webproglamlamaproje.Models.VeterinerMusaitlik", b =>
+                {
+                    b.HasOne("webproglamlamaproje.Models.Veteriner", "Veteriner")
+                        .WithMany("Musaitlikler")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Veteriner");
+                });
+
             modelBuilder.Entity("webproglamlamaproje.Models.Klinik", b =>
                 {
                     b.Navigation("CalismaSaatleri");
 
                     b.Navigation("Hizmetler");
+                });
+
+            modelBuilder.Entity("webproglamlamaproje.Models.Veteriner", b =>
+                {
+                    b.Navigation("Musaitlikler");
+
+                    b.Navigation("VeterinerHizmetleri");
                 });
 #pragma warning restore 612, 618
         }

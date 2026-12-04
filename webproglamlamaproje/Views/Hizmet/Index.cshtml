@@ -1,76 +1,141 @@
 @model IEnumerable<webproglamlamaproje.Models.Hizmet>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Hizmet Yönetimi";
 }
 
-<h1>Index</h1>
+<div class="container py-4">
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.HizmetAdi)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Aciklama)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SureDakika)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Ucret)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.AktifMi)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.KlinikId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Klinik)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.HizmetAdi)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Aciklama)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.SureDakika)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Ucret)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.AktifMi)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Klinik.KlinikAdi)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Klinik)
-            </td>
-            <td>
-                    <a asp-action="Edit"
-                       asp-route-hizmetid="@item.HizmetId">Düzenle</a>
+    <div class="d-flex flex-wrap justify-content-between
+        align-items-center mb-4">
 
-                    <a asp-action="Details"
-                       asp-route-hizmetid="@item.HizmetId">Detay</a>
+        <div>
+            <h2 class="fw-bold">Hizmet Yönetimi</h2>
+            <p class="text-muted">
+                Klinik hizmetlerini, ücretlerini ve sürelerini yönetin.
+            </p>
+        </div>
 
-                    <a asp-action="Delete"
-                       asp-route-hizmetid="@item.HizmetId">Sil</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+        <a asp-action="Create" class="btn btn-success">
+            + Yeni Hizmet Ekle
+        </a>
+
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Basari"]
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Hata"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hizmet Adı</th>
+                            <th>Klinik</th>
+                            <th>Ücret</th>
+                            <th>Süre</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td class="fw-semibold">
+                                    @item.HizmetAdi
+                                </td>
+
+                                <td>@item.Klinik.KlinikAdi</td>
+
+                                <td>@item.Ucret.ToString("N2") ₺</td>
+
+                                <td>@item.SureDakika dk</td>
+
+                                <td>
+                                    @if (item.AktifMi)
+                                    {
+                                        <span class="badge bg-success">
+                                            Aktif
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Pasif
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex flex-wrap gap-1">
+
+                                        <a asp-action="Details"
+                                           asp-route-hizmetid="@item.HizmetId"
+                                           class="btn btn-outline-info btn-sm">
+                                            Detay
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-hizmetid="@item.HizmetId"
+                                           class="btn btn-outline-warning btn-sm">
+                                            Düzenle
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-hizmetid="@item.HizmetId"
+                                           class="btn btn-outline-danger btn-sm">
+                                            Sil
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6"
+                                    class="text-center text-muted p-4">
+                                    Henüz hizmet kaydı bulunmamaktadır.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+        Admin Paneline Dön
+    </a>
+
+</div>

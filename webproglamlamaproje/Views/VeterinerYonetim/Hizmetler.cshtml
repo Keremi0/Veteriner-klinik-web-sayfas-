@@ -1,0 +1,144 @@
+﻿@model webproglamlamaproje.ViewModels.VeterinerHizmetViewModel
+
+@{
+    ViewData["Title"] = "Veteriner Hizmetleri";
+}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold">Veteriner Hizmetleri</h2>
+
+    <p class="text-muted">
+        Veterinerin verebildiği hizmetleri belirleyin.
+    </p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold">
+                @Model.VeterinerAdi
+            </h4>
+
+            <p class="text-muted mb-0">
+                Klinik: @Model.KlinikAdi
+            </p>
+
+        </div>
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Basari"]
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Hata"]
+        </div>
+    }
+
+    <form asp-action="Hizmetler"
+          asp-controller="VeterinerYonetim"
+          asp-route-id="@Model.VeterinerId"
+          method="post">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-light p-3">
+                <h5 class="mb-0">Hizmet Seçimi</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (!Model.Hizmetler.Any())
+                {
+                    <div class="alert alert-warning">
+                        Bu kliniğe ait seçilebilir hizmet bulunmamaktadır.
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-3">
+
+                        @foreach (var hizmet in Model.Hizmetler)
+                        {
+                            <div class="col-md-6 col-lg-4">
+
+                                <div class="border rounded-3 p-3 h-100">
+
+                                    <div class="form-check">
+
+                                        <input type="checkbox"
+                                               name="seciliHizmetIds"
+                                               value="@hizmet.HizmetId"
+                                               checked="@hizmet.Secili"
+                                               id="hizmet-@hizmet.HizmetId"
+                                               class="form-check-input" />
+
+                                        <label class="form-check-label fw-bold"
+                                               for="hizmet-@hizmet.HizmetId">
+
+                                            @hizmet.HizmetAdi
+
+                                        </label>
+
+                                    </div>
+
+                                    <hr />
+
+                                    <p class="mb-2">
+                                        Ücret:
+                                        <strong>
+                                            @hizmet.Ucret.ToString("N2") ₺
+                                        </strong>
+                                    </p>
+
+                                    <p class="mb-2">
+                                        Süre: @hizmet.SureDakika dakika
+                                    </p>
+
+                                    @if (hizmet.AktifMi)
+                                    {
+                                        <span class="badge bg-success">
+                                            Aktif Hizmet
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Pasif Hizmet
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+
+            <button type="submit"
+                    class="btn btn-success px-4">
+                Hizmetleri Kaydet
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Veteriner Listesine Dön
+            </a>
+
+        </div>
+
+    </form>
+
+</div>

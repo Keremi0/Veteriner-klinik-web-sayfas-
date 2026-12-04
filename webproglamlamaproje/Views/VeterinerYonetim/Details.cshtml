@@ -1,0 +1,129 @@
+﻿@model webproglamlamaproje.Models.Veteriner
+
+@{
+    ViewData["Title"] = "Veteriner Detayları";
+}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold">Veteriner Detayları</h2>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body p-4">
+
+            <h3>@Model.Ad @Model.Soyad</h3>
+
+            <p class="text-muted">
+                @Model.UzmanlikAlani
+            </p>
+
+            <hr />
+
+            <dl class="row">
+
+                <dt class="col-sm-3">E-posta</dt>
+                <dd class="col-sm-9">@Model.User.Email</dd>
+
+                <dt class="col-sm-3">Telefon</dt>
+                <dd class="col-sm-9">@Model.Telefon</dd>
+
+                <dt class="col-sm-3">Klinik</dt>
+                <dd class="col-sm-9">@Model.Klinik.KlinikAdi</dd>
+
+                <dt class="col-sm-3">Uzmanlık Alanı</dt>
+                <dd class="col-sm-9">@Model.UzmanlikAlani</dd>
+
+                <dt class="col-sm-3">Özgeçmiş</dt>
+                <dd class="col-sm-9">@Model.Ozgecmis</dd>
+
+                <dt class="col-sm-3">Hesap Durumu</dt>
+                <dd class="col-sm-9">
+                    @if (Model.AktifMi)
+                    {
+                        <span class="badge bg-success">Aktif</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Pasif</span>
+                    }
+                </dd>
+
+            </dl>
+
+            
+            <hr />
+
+            <h5 class="fw-bold mb-3">Verdiği Hizmetler</h5>
+
+            @if (!Model.VeterinerHizmetleri.Any())
+            {
+                <p class="text-muted">
+                    Henüz hizmet atanmamıştır.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hizmet</th>
+                                <th>Ücret</th>
+                                <th>Süre</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.VeterinerHizmetleri)
+                            {
+                                <tr>
+                                    <td>@item.Hizmet.HizmetAdi</td>
+
+                                    <td>
+                                        @item.Hizmet.Ucret.ToString("N2") ₺
+                                    </td>
+
+                                    <td>
+                                        @item.Hizmet.SureDakika dakika
+                                    </td>
+
+                                    <td>
+                                        @(item.Hizmet.AktifMi ? "Aktif" : "Pasif")
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+            <a asp-action="Hizmetler"
+               asp-route-id="@Model.VeterinerId"
+               class="btn btn-outline-success mb-3">
+                Hizmetleri Düzenle
+            </a>
+
+            <hr />
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.VeterinerId"
+               class="btn btn-warning">
+                Düzenle
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Geri Dön
+            </a>
+
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,58 @@
+﻿@model webproglamlamaproje.Models.Veteriner
+
+@{
+    ViewData["Title"] = "Veteriner Sil";
+}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold">Veteriner Sil</h2>
+
+    <div class="alert alert-danger mt-4">
+        Bu işlem veteriner profilini ve kullanıcı hesabını
+        kalıcı olarak silecektir.
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <dl class="row">
+
+                <dt class="col-sm-3">Ad Soyad</dt>
+                <dd class="col-sm-9">
+                    @Model.Ad @Model.Soyad
+                </dd>
+
+                <dt class="col-sm-3">E-posta</dt>
+                <dd class="col-sm-9">@Model.User.Email</dd>
+
+                <dt class="col-sm-3">Klinik</dt>
+                <dd class="col-sm-9">@Model.Klinik.KlinikAdi</dd>
+
+                <dt class="col-sm-3">Uzmanlık Alanı</dt>
+                <dd class="col-sm-9">@Model.UzmanlikAlani</dd>
+
+            </dl>
+
+            <form asp-action="Delete"
+                  asp-controller="VeterinerYonetim"
+                  asp-route-id="@Model.VeterinerId"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    Veterineri Sil
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Vazgeç
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+

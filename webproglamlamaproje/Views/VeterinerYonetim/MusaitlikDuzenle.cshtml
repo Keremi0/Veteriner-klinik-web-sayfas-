@@ -1,0 +1,166 @@
+﻿@model webproglamlamaproje.ViewModels.VeterinerMusaitlikViewModel
+
+@{
+    ViewData["Title"] = "Müsaitlik Düzenle";
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 p-4 text-white mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <h2 class="fw-bold">Müsaitlik Düzenle</h2>
+
+        <p class="mb-0">
+            @ViewData["VeterinerAdi"]
+            — @ViewData["GunAdi"]
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Klinik Bilgileri
+                    </h5>
+
+                    <small class="text-muted">Klinik</small>
+                    <p class="fw-semibold">@ViewData["KlinikAdi"]</p>
+
+                    <small class="text-muted">Gün</small>
+                    <p class="fw-semibold">@ViewData["GunAdi"]</p>
+
+                    <small class="text-muted">Çalışma Saatleri</small>
+                    <h5 class="text-success">
+                        @ViewData["KlinikSaatleri"]
+                    </h5>
+
+                    <hr />
+
+                    <p class="small text-muted mb-0">
+                        Veterinerin çalışma saatleri klinik
+                        çalışma saatleri içerisinde olmalıdır.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Veteriner Çalışma Saatleri
+                    </h5>
+
+                    <form asp-action="MusaitlikDuzenle"
+                          asp-route-id="@Model.VeterinerId"
+                          method="post">
+
+                        <input type="hidden"
+                               asp-for="VeterinerId" />
+
+                        <input type="hidden"
+                               asp-for="Gun" />
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3"></div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="BaslangicSaati"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="BaslangicSaati"
+                                       asp-format="{0:HH:mm}"
+                                       type="time"
+                                       class="form-control" />
+
+                                <span asp-validation-for="BaslangicSaati"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="BitisSaati"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="BitisSaati"
+                                       asp-format="{0:HH:mm}"
+                                       type="time"
+                                       class="form-control" />
+
+                                <span asp-validation-for="BitisSaati"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="border rounded-3 p-3 mt-4">
+
+                            <div class="form-check form-switch">
+
+                                <input asp-for="IzinliMi"
+                                       class="form-check-input" />
+
+                                <label asp-for="IzinliMi"
+                                       class="form-check-label fw-semibold">
+                                    Veteriner izinli
+                                </label>
+
+                            </div>
+
+                            <small class="text-muted">
+                                İzinli günlerde randevu alınamaz.
+                                Girilen saatler dikkate alınmaz.
+                            </small>
+
+                        </div>
+
+                        <hr />
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Çalışma Saatlerini Kaydet
+                        </button>
+
+                        <a asp-action="Musaitlikler"
+                           asp-route-id="@Model.VeterinerId"
+                           class="btn btn-outline-secondary">
+                            Vazgeç
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

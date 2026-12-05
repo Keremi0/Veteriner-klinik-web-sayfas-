@@ -127,6 +127,54 @@ namespace webproglamlamaproje.Controllers
 
             await KaydiDogrula(klinikcalismasaati);
 
+
+            // Mevcut klinik çalışma saati
+            var eskiKayit = await _context.KlinikCalismaSaatleri
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c =>
+                    c.CalismaSaatiId == klinikcalismasaati.CalismaSaatiId);
+
+            if (eskiKayit == null)
+            {
+                return NotFound();
+            }
+
+            // Klinik veya gün değiştiriliyor mu?
+            if (eskiKayit.KlinikId != klinikcalismasaati.KlinikId ||
+                eskiKayit.Gun != klinikcalismasaati.Gun)
+            {
+                bool eskiGundeVeterinerVar =
+                    await _context.VeterinerMusaitlikleri.AnyAsync(m =>
+                        m.Veteriner.KlinikId == eskiKayit.KlinikId &&
+                        m.Gun == eskiKayit.Gun &&
+                        !m.IzinliMi);
+
+                if (eskiGundeVeterinerVar)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Bu güne bağlı veteriner çalışma kayıtları bulunduğu için klinik veya gün değiştirilemez.");
+                }
+            }
+
+            // Yeni klinik saatleriyle uyumsuz veterinerleri kontrol et
+            bool uyumsuzVeterinerVar =
+                await _context.VeterinerMusaitlikleri.AnyAsync(m =>
+                    m.Veteriner.KlinikId == klinikcalismasaati.KlinikId &&
+                    m.Gun == klinikcalismasaati.Gun &&
+                    !m.IzinliMi &&
+                    (klinikcalismasaati.KapaliMi ||
+                     m.BaslangicSaati < klinikcalismasaati.AcilisSaati ||
+                     m.BitisSaati > klinikcalismasaati.KapanisSaati));
+
+            if (uyumsuzVeterinerVar)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Yeni klinik çalışma saatleri mevcut veteriner çalışma saatleriyle uyumlu değildir.");
+            }
+
+
             if (ModelState.IsValid)
             {
                 try
@@ -197,6 +245,19 @@ namespace webproglamlamaproje.Controllers
                 return NotFound();
             }
 
+            bool veterinerCalisiyor =
+             await _context.VeterinerMusaitlikleri.AnyAsync(m =>
+             m.Veteriner.KlinikId == klinikcalismasaati.KlinikId &&
+              m.Gun == klinikcalismasaati.Gun &&
+              !m.IzinliMi);
+
+            if (veterinerCalisiyor)
+            {
+                TempData["Hata"] =
+                    "Bu güne ait veteriner çalışma kaydı bulunduğu için klinik çalışma saati silinemez.";
+
+                return RedirectToAction(nameof(Index));
+            }
             _context.KlinikCalismaSaatleri.Remove(klinikcalismasaati);
 
             await _context.SaveChangesAsync();

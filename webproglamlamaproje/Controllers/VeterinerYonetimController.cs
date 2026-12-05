@@ -53,6 +53,34 @@ namespace webproglamlamaproje.Controllers
         }
 
 
+        // Form için gerekli bilgileri hazırla
+        private void MusaitlikFormBilgileri(
+            Veteriner veteriner,
+            KlinikCalismaSaati? klinikSaati,
+            DayOfWeek gun)
+        {
+            var kultur = new System.Globalization.CultureInfo("tr-TR");
+
+            ViewData["VeterinerAdi"] =
+                veteriner.Ad + " " + veteriner.Soyad;
+
+            ViewData["KlinikAdi"] =
+                veteriner.Klinik.KlinikAdi;
+
+            ViewData["GunAdi"] =
+                kultur.DateTimeFormat.GetDayName(gun);
+
+            ViewData["KlinikSaatleri"] =
+                klinikSaati == null
+                    ? "Çalışma saati tanımlanmamış"
+                    : klinikSaati.KapaliMi
+                        ? "Klinik kapalı"
+                        : klinikSaati.AcilisSaati.ToString("HH:mm")
+                            + " - " +
+                          klinikSaati.KapanisSaati.ToString("HH:mm");
+        }
+
+
         // Veteriner detaylarını görüntüle
         [HttpGet]
         public async Task<IActionResult> Details(int id)
@@ -169,6 +197,83 @@ namespace webproglamlamaproje.Controllers
 
             return View(model);
         }
+
+
+        // Haftalık çalışma programını listele
+        [HttpGet]
+        public async Task<IActionResult> Musaitlikler(int id)
+        {
+            var veteriner = await _context.Veterinerler
+                .AsNoTracking()
+                .Include(v => v.Klinik)
+                    .ThenInclude(k => k.CalismaSaatleri)
+                .Include(v => v.Musaitlikler)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(v => v.VeterinerId == id);
+
+            if (veteriner == null)
+            {
+                return NotFound();
+            }
+
+            return View(veteriner);
+        }
+
+
+        // Müsaitlik düzenleme formu
+        [HttpGet]
+        public async Task<IActionResult> MusaitlikDuzenle(
+            int id, DayOfWeek? gun)
+        {
+            if (!ModelState.IsValid ||
+                gun == null || !Enum.IsDefined(gun.Value))
+            {
+                return BadRequest();
+            }
+
+            var veteriner = await _context.Veterinerler
+                .AsNoTracking()
+                .Include(v => v.Klinik)
+                .FirstOrDefaultAsync(v => v.VeterinerId == id);
+
+            if (veteriner == null)
+            {
+                return NotFound();
+            }
+
+            // Kliniğin ilgili gündeki çalışma saati
+            var klinikSaati = await _context.KlinikCalismaSaatleri
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c =>
+                    c.KlinikId == veteriner.KlinikId &&
+                    c.Gun == gun.Value);
+
+            // Veterinerin mevcut müsaitlik kaydı
+            var mevcut = await _context.VeterinerMusaitlikleri
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m =>
+                    m.VeterinerId == id &&
+                    m.Gun == gun.Value);
+
+            var model = new VeterinerMusaitlikViewModel
+            {
+                VeterinerId = id,
+                Gun = gun.Value,
+                BaslangicSaati = mevcut?.BaslangicSaati
+                    ?? klinikSaati?.AcilisSaati,
+
+                BitisSaati = mevcut?.BitisSaati
+                    ?? klinikSaati?.KapanisSaati,
+
+                IzinliMi = mevcut?.IzinliMi
+                    ?? (klinikSaati == null || klinikSaati.KapaliMi)
+            };
+
+            MusaitlikFormBilgileri(veteriner, klinikSaati, gun.Value);
+
+            return View(model);
+        }
+
 
 
         // Veteriner kayıt formu
@@ -589,6 +694,208 @@ namespace webproglamlamaproje.Controllers
             return RedirectToAction(nameof(Hizmetler),
                 new { id });
         }
+
+
+        // Müsaitlik saatlerini kaydet
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MusaitlikDuzenle(
+            int id, VeterinerMusaitlikViewModel model)
+        {
+            if (id != model.VeterinerId)
+            {
+                return NotFound();
+            }
+
+            if (model.Gun == null ||
+                !Enum.IsDefined(model.Gun.Value))
+            {
+                return BadRequest();
+            }
+
+            var gun = model.Gun.Value;
+
+            var veteriner = await _context.Veterinerler
+                .Include(v => v.Klinik)
+                .FirstOrDefaultAsync(v => v.VeterinerId == id);
+
+            if (veteriner == null)
+            {
+                return NotFound();
+            }
+
+            var klinikSaati = await _context.KlinikCalismaSaatleri
+                .FirstOrDefaultAsync(c =>
+                    c.KlinikId == veteriner.KlinikId &&
+                    c.Gun == gun);
+
+            // İzinli değilse saatleri doğrula
+            if (!model.IzinliMi)
+            {
+                if (!veteriner.Klinik.AktifMi)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Pasif klinik için çalışma saati tanımlanamaz.");
+                }
+
+                if (klinikSaati == null || klinikSaati.KapaliMi)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Klinik bu gün açık değildir.");
+                }
+
+                if (model.BaslangicSaati == null)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.BaslangicSaati),
+                        "Başlangıç saati zorunludur.");
+                }
+
+                if (model.BitisSaati == null)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.BitisSaati),
+                        "Bitiş saati zorunludur.");
+                }
+
+                if (model.BaslangicSaati.HasValue &&
+                    model.BitisSaati.HasValue)
+                {
+                    if (model.BitisSaati.Value <=
+                        model.BaslangicSaati.Value)
+                    {
+                        ModelState.AddModelError(
+                            nameof(model.BitisSaati),
+                            "Bitiş saati başlangıç saatinden sonra olmalıdır.");
+                    }
+
+                    if (klinikSaati != null &&
+                        !klinikSaati.KapaliMi)
+                    {
+                        if (model.BaslangicSaati.Value <
+                            klinikSaati.AcilisSaati)
+                        {
+                            ModelState.AddModelError(
+                                nameof(model.BaslangicSaati),
+                                "Başlangıç saati klinik açılışından önce olamaz.");
+                        }
+
+                        if (model.BitisSaati.Value >
+                            klinikSaati.KapanisSaati)
+                        {
+                            ModelState.AddModelError(
+                                nameof(model.BitisSaati),
+                                "Bitiş saati klinik kapanışından sonra olamaz.");
+                        }
+                    }
+                }
+            }
+
+            MusaitlikFormBilgileri(veteriner, klinikSaati, gun);
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            // Mevcut kaydı kontrol et
+            var musaitlik = await _context.VeterinerMusaitlikleri
+                .FirstOrDefaultAsync(m =>
+                    m.VeterinerId == id &&
+                    m.Gun == gun);
+
+            if (musaitlik == null)
+            {
+                musaitlik = new VeterinerMusaitlik
+                {
+                    VeterinerId = id,
+                    Gun = gun
+                };
+
+                _context.VeterinerMusaitlikleri.Add(musaitlik);
+            }
+
+            musaitlik.IzinliMi = model.IzinliMi;
+
+            musaitlik.BaslangicSaati = model.IzinliMi
+                ? TimeOnly.MinValue
+                : model.BaslangicSaati!.Value;
+
+            musaitlik.BitisSaati = model.IzinliMi
+                ? TimeOnly.MinValue
+                : model.BitisSaati!.Value;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+
+                TempData["Basari"] =
+                    "Müsaitlik bilgileri başarıyla kaydedildi.";
+
+                return RedirectToAction(nameof(Musaitlikler),
+                    new { id });
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogError(ex,
+                    "Veteriner müsaitlik kaydı oluşturulamadı.");
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Müsaitlik bilgileri kaydedilemedi.");
+
+                return View(model);
+            }
+        }
+
+
+        // Müsaitlik kaydını sil
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MusaitlikSil(
+            int id, DayOfWeek? gun)
+        {
+            if (!ModelState.IsValid ||
+                gun == null || !Enum.IsDefined(gun.Value))
+            {
+                return BadRequest();
+            }
+
+            var musaitlik = await _context.VeterinerMusaitlikleri
+                .FirstOrDefaultAsync(m =>
+                    m.VeterinerId == id &&
+                    m.Gun == gun.Value);
+
+            if (musaitlik == null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                _context.VeterinerMusaitlikleri.Remove(musaitlik);
+
+                await _context.SaveChangesAsync();
+
+                TempData["Basari"] =
+                    "Müsaitlik kaydı başarıyla silindi.";
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogError(ex,
+                    "Müsaitlik kaydı silinemedi.");
+
+                TempData["Hata"] =
+                    "Müsaitlik kaydı silinemedi.";
+            }
+
+            return RedirectToAction(nameof(Musaitlikler),
+                new { id });
+        }
+
+
 
 
         // Aktif klinikleri listele

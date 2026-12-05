@@ -1,0 +1,261 @@
+﻿@model webproglamlamaproje.Models.Veteriner
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Veteriner Müsaitlik Saatleri";
+
+    var kultur = new CultureInfo("tr-TR");
+
+    var gunler = new[]
+    {
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday,
+        DayOfWeek.Saturday,
+        DayOfWeek.Sunday
+    };
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 p-4 mb-4 text-white"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>VETERİNER YÖNETİMİ / MÜSAİTLİK</small>
+
+        <h2 class="fw-bold mt-2">
+            Haftalık Çalışma Programı
+        </h2>
+
+        <h5 class="mt-3">@Model.Ad @Model.Soyad</h5>
+
+        <p class="mb-0">
+            Klinik: @Model.Klinik.KlinikAdi
+        </p>
+
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Basari"]
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Hata"]
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+
+                    <small class="text-muted">Çalışma Günü</small>
+
+                    <h2 class="fw-bold text-success">
+                        @Model.Musaitlikler.Count(m => !m.IzinliMi)
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+
+                    <small class="text-muted">İzinli Gün</small>
+
+                    <h2 class="fw-bold text-warning">
+                        @Model.Musaitlikler.Count(m => m.IzinliMi)
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+
+                    <small class="text-muted">Tanımlanmamış Gün</small>
+
+                    <h2 class="fw-bold text-secondary">
+                        @(7 - Model.Musaitlikler.Count)
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                Haftalık Müsaitlik Saatleri
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Gün</th>
+                            <th>Klinik Saatleri</th>
+                            <th>Veteriner Saatleri</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var gun in gunler)
+                        {
+                            var klinikSaati = Model.Klinik.CalismaSaatleri
+                                .FirstOrDefault(c => c.Gun == gun);
+
+                            var musaitlik = Model.Musaitlikler
+                                .FirstOrDefault(m => m.Gun == gun);
+
+                            <tr>
+
+                                <td class="fw-semibold">
+                                    @kultur.DateTimeFormat.GetDayName(gun)
+                                </td>
+
+                                <td>
+                                    @if (klinikSaati == null)
+                                    {
+                                        <span class="text-muted">
+                                            Tanımlanmamış
+                                        </span>
+                                    }
+                                    else if (klinikSaati.KapaliMi)
+                                    {
+                                        <span class="text-danger">
+                                            Kapalı
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            @klinikSaati.AcilisSaati.ToString("HH:mm")
+                                            -
+                                            @klinikSaati.KapanisSaati.ToString("HH:mm")
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (musaitlik == null || musaitlik.IzinliMi)
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            @musaitlik.BaslangicSaati.ToString("HH:mm")
+                                            -
+                                            @musaitlik.BitisSaati.ToString("HH:mm")
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (musaitlik == null)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Tanımlanmamış
+                                        </span>
+                                    }
+                                    else if (musaitlik.IzinliMi)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            İzinli
+                                        </span>
+                                    }
+                                    else if (!Model.Klinik.AktifMi ||
+                                             klinikSaati == null ||
+                                             klinikSaati.KapaliMi ||
+                                             musaitlik.BaslangicSaati < klinikSaati.AcilisSaati ||
+                                             musaitlik.BitisSaati > klinikSaati.KapanisSaati ||
+                                             musaitlik.BitisSaati <= musaitlik.BaslangicSaati)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Saat Uyumsuzluğu
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            Çalışıyor
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        <a asp-action="MusaitlikDuzenle"
+                                           asp-route-id="@Model.VeterinerId"
+                                           asp-route-gun="@((int)gun)"
+                                           class="btn btn-outline-success btn-sm">
+
+                                            @(musaitlik == null
+                                                ? "Saat Ekle"
+                                                : "Düzenle")
+
+                                        </a>
+
+                                        @if (musaitlik != null)
+                                        {
+                                            <form asp-action="MusaitlikSil"
+                                                  asp-route-id="@Model.VeterinerId"
+                                                  asp-route-gun="@((int)gun)"
+                                                  method="post"
+                                                  onsubmit="return confirm('Bu kaydı silmek istiyor musunuz?');">
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm">
+                                                    Sil
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+        Veteriner Listesine Dön
+    </a>
+
+</div>

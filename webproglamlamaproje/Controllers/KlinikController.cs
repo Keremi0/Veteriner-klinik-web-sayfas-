@@ -150,10 +150,13 @@ public class KlinikController : Controller
         bool calismaSaatiVar = await _context.KlinikCalismaSaatleri
             .AnyAsync(c => c.KlinikId == klinikid);
 
-        if (hizmetVar || calismaSaatiVar)
+        bool veterinerVar = await _context.Veterinerler
+            .AnyAsync(v => v.KlinikId == klinikid);
+
+        if (hizmetVar || calismaSaatiVar || veterinerVar)
         {
             TempData["Hata"] =
-                "Bu kliniğe bağlı hizmet veya çalışma saati bulunduğu için klinik silinemez.";
+                "Bu kliniğe bağlı hizmet, çalışma saati veya veteriner bulunduğu için klinik silinemez.";
 
             return RedirectToAction(nameof(Index));
         }

@@ -1,14 +1,391 @@
-﻿@{
+﻿@model webproglamlamaproje.Models.Veteriner
+@using System.Globalization
+
+@{
     ViewData["Title"] = "Veteriner Paneli";
+
+    var kultur = new CultureInfo("tr-TR");
+
+    var gunler = new[]
+    {
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday,
+        DayOfWeek.Saturday,
+        DayOfWeek.Sunday
+    };
+
+    // Klinik saatlerine uygun çalışma kayıtları
+    var calismaGunleri = Model.Musaitlikler
+        .Where(m =>
+            !m.IzinliMi &&
+            Model.Klinik.AktifMi &&
+            m.BitisSaati > m.BaslangicSaati &&
+            Model.Klinik.CalismaSaatleri.Any(c =>
+                c.Gun == m.Gun &&
+                !c.KapaliMi &&
+                m.BaslangicSaati >= c.AcilisSaati &&
+                m.BitisSaati <= c.KapanisSaati))
+        .ToList();
+
+    var toplamSaat = calismaGunleri.Sum(m =>
+        (m.BitisSaati - m.BaslangicSaati).TotalHours);
+
+    var aktifHizmetSayisi = Model.VeterinerHizmetleri
+        .Count(vh =>
+            vh.Hizmet.AktifMi &&
+            Model.Klinik.AktifMi &&
+            vh.Hizmet.KlinikId == Model.KlinikId);
 }
 
-<div class="container mt-4">
-    <h1>Veteriner Paneli</h1>
-    <hr />
+<div class="container py-4">
 
-    <p>Hoş geldiniz, @User.Identity?.Name</p>
+    <!-- Karşılama alanı -->
+    <div class="rounded-4 text-white p-4 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
 
-    <div class="alert alert-info">
-        Veteriner paneline başarıyla giriş yaptınız.
+        <small>VETERİNER KLİNİĞİ / HEKİM PANELİ</small>
+
+        <h2 class="fw-bold mt-3">
+            Hoş geldiniz, @Model.Ad @Model.Soyad
+        </h2>
+
+        <p class="mb-2">@Model.UzmanlikAlani</p>
+
+        <p class="mb-0">
+            🏥 @Model.Klinik.KlinikAdi
+        </p>
+
     </div>
+
+    @if (!Model.Klinik.AktifMi)
+    {
+        <div class="alert alert-warning">
+            Çalıştığınız klinik şu anda pasif durumdadır.
+        </div>
+    }
+
+    <!-- Dinamik istatistikler -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <small class="text-muted">Aktif Hizmet</small>
+                    <h2 class="fw-bold text-success mt-2">
+                        @aktifHizmetSayisi
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <small class="text-muted">Çalışma Günü</small>
+                    <h2 class="fw-bold text-success mt-2">
+                        @calismaGunleri.Count
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <small class="text-muted">Haftalık Çalışma Saati</small>
+                    <h2 class="fw-bold text-success mt-2">
+                        @toplamSaat.ToString("0.##", kultur)
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Kişisel bilgiler -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        👤 Profil Bilgilerim
+                    </h5>
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">Ad Soyad</dt>
+                        <dd class="col-sm-8">
+                            @Model.Ad @Model.Soyad
+                        </dd>
+
+                        <dt class="col-sm-4">Uzmanlık</dt>
+                        <dd class="col-sm-8">
+                            @Model.UzmanlikAlani
+                        </dd>
+
+                        <dt class="col-sm-4">Telefon</dt>
+                        <dd class="col-sm-8">
+                            @(Model.Telefon ?? "Belirtilmemiş")
+                        </dd>
+
+                        <dt class="col-sm-4">Özgeçmiş</dt>
+                        <dd class="col-sm-8 text-break">
+                            @(Model.Ozgecmis ?? "Belirtilmemiş")
+                        </dd>
+
+                    </dl>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        🏥 Klinik Bilgileri
+                    </h5>
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">Klinik</dt>
+                        <dd class="col-sm-8">
+                            @Model.Klinik.KlinikAdi
+                        </dd>
+
+                        <dt class="col-sm-4">Adres</dt>
+                        <dd class="col-sm-8">
+                            @Model.Klinik.Adres
+                        </dd>
+
+                        <dt class="col-sm-4">Telefon</dt>
+                        <dd class="col-sm-8">
+                            @Model.Klinik.Telefon
+                        </dd>
+
+                        <dt class="col-sm-4">E-posta</dt>
+                        <dd class="col-sm-8 text-break">
+                            @(Model.Klinik.Email ?? "Belirtilmemiş")
+                        </dd>
+
+                    </dl>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Haftalık çalışma programı -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                📅 Haftalık Çalışma Programım
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Gün</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th>Süre</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var gun in gunler)
+                        {
+                            var m = Model.Musaitlikler
+                                .FirstOrDefault(x => x.Gun == gun);
+
+                            var uygun = calismaGunleri
+                                .Any(x => x.Gun == gun);
+
+                            <tr>
+                                <td class="fw-semibold">
+                                    @kultur.DateTimeFormat.GetDayName(gun)
+                                </td>
+
+                                <td>
+                                    @(m == null || m.IzinliMi
+                                        ? "—"
+                                        : m.BaslangicSaati.ToString("HH:mm"))
+                                </td>
+
+                                <td>
+                                    @(m == null || m.IzinliMi
+                                        ? "—"
+                                        : m.BitisSaati.ToString("HH:mm"))
+                                </td>
+
+                                <td>
+                                    @if (uygun && m != null)
+                                    {
+                                        var saat = (m.BitisSaati -
+                                            m.BaslangicSaati).TotalHours;
+
+                                        @saat.ToString("0.##", kultur)
+                                        <span> saat</span>
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (m == null)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Tanımlanmamış
+                                        </span>
+                                    }
+                                    else if (m.IzinliMi)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            İzinli
+                                        </span>
+                                    }
+                                    else if (!uygun)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Uygun Değil
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            Çalışıyor
+                                        </span>
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Veteriner hizmetleri -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                📋 Verdiğim Hizmetler
+            </h5>
+
+            @if (!Model.VeterinerHizmetleri.Any())
+            {
+                <p class="text-muted">
+                    Henüz hizmet atanmamıştır.
+                </p>
+            }
+            else
+            {
+                <div class="row g-3">
+
+                    @foreach (var item in Model.VeterinerHizmetleri)
+                    {
+                        var hizmet = item.Hizmet;
+
+                        <div class="col-md-6 col-lg-4">
+
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <h6 class="fw-bold">
+                                    @hizmet.HizmetAdi
+                                </h6>
+
+                                <h4 class="text-success fw-bold mt-3">
+                                    @hizmet.Ucret.ToString("N2", kultur) ₺
+                                </h4>
+
+                                <p class="text-muted">
+                                    Süre: @hizmet.SureDakika dakika
+                                </p>
+
+                                @if (hizmet.AktifMi &&
+                                     Model.Klinik.AktifMi &&
+                                     hizmet.KlinikId == Model.KlinikId)
+                                {
+                                    <span class="badge bg-success">
+                                        Aktif
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Kullanıma Kapalı
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Gelecek modüller -->
+    <h5 class="fw-bold mb-3">Diğer Yönetim Alanları</h5>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <div class="card bg-light h-100">
+                <div class="card-body p-4">
+                    <h5>📅 Randevularım</h5>
+                    <p class="text-muted">
+                        Randevularınızı görüntüleyin ve yönetin.
+                    </p>
+                    <span class="badge bg-secondary">
+                        Yakında
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card bg-light h-100">
+                <div class="card-body p-4">
+                    <h5>🩺 Hasta ve Muayene Kayıtları</h5>
+                    <p class="text-muted">
+                        Muayene sonuçlarını ve hasta geçmişini yönetin.
+                    </p>
+                    <span class="badge bg-secondary">
+                        Yakında
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
 </div>

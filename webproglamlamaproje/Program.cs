@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using webproglamlamaproje.Data;
 using webproglamlamaproje.Data.Migrations;
-
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,6 +53,42 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
+
+// Veteriner hesabının aktiflik kontrolü
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true &&
+        context.User.IsInRole("Veteriner"))
+    {
+        var userId = context.User
+            .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        var db = context.RequestServices
+            .GetRequiredService<ApplicationDbContext>();
+
+        bool aktifVeteriner = await db.Veterinerler
+            .AnyAsync(v =>
+                v.UserId == userId &&
+                v.AktifMi);
+
+        if (!aktifVeteriner)
+        {
+            await context.SignOutAsync(
+                IdentityConstants.ApplicationScheme);
+
+            context.Response.StatusCode =
+                StatusCodes.Status403Forbidden;
+
+            await context.Response.WriteAsync(
+                "Veteriner hesabiniz aktif degildir.");
+
+            return;
+        }
+    }
+
+    await next(context);
+});
+
 app.UseAuthorization();
 
 app.MapStaticAssets();

@@ -1,0 +1,229 @@
+﻿@model webproglamlamaproje.Models.HayvanSahibi
+
+@{
+    ViewData["Title"] = "Hayvan Sahibi Detayları";
+
+    bool kilitli =
+        Model.User.LockoutEnabled &&
+        Model.User.LockoutEnd.HasValue &&
+        Model.User.LockoutEnd.Value > DateTimeOffset.UtcNow;
+
+    var basHarf =
+        Model.Ad.Substring(0, 1).ToUpper() +
+        Model.Soyad.Substring(0, 1).ToUpper();
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>HAYVAN SAHİBİ YÖNETİMİ / DETAY</small>
+
+        <h2 class="fw-bold mt-3">
+            Hayvan Sahibi Detayları
+        </h2>
+
+        <p class="mb-0">
+            Kullanıcının profil ve hesap bilgileri.
+        </p>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <!-- Profil kartı -->
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body p-4 text-center">
+
+                    <div class="rounded-circle d-flex
+                        align-items-center
+                        justify-content-center
+                        mx-auto mb-3 fw-bold"
+                         style="width:90px;height:90px;
+                        background:#ccfbf1;
+                        color:#0f766e;font-size:32px;">
+
+                        @basHarf
+
+                    </div>
+
+                    <h4 class="fw-bold">
+                        @Model.Ad @Model.Soyad
+                    </h4>
+
+                    <p class="text-muted">
+                        Hayvan Sahibi
+                    </p>
+
+                    @if (kilitli)
+                    {
+                        <span class="badge bg-danger">
+                            Kilitli Hesap
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">
+                            Aktif Hesap
+                        </span>
+                    }
+
+                    <hr />
+
+                    <small class="text-muted">
+                        Profil Kayıt Tarihi
+                    </small>
+
+                    <p class="fw-semibold mb-0">
+                        @Model.KayitTarihi.ToString("dd.MM.yyyy")
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Kişisel bilgiler -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Kişisel ve İletişim Bilgileri
+                    </h5>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-4">Profil ID</dt>
+                        <dd class="col-sm-8">
+                            #@Model.HayvanSahibiId
+                        </dd>
+
+                        <dt class="col-sm-4">Ad</dt>
+                        <dd class="col-sm-8">@Model.Ad</dd>
+
+                        <dt class="col-sm-4">Soyad</dt>
+                        <dd class="col-sm-8">@Model.Soyad</dd>
+
+                        <dt class="col-sm-4">E-posta</dt>
+                        <dd class="col-sm-8 text-break">
+                            @Model.User.Email
+                        </dd>
+
+                        <dt class="col-sm-4">Telefon</dt>
+                        <dd class="col-sm-8">
+                            @(Model.User.PhoneNumber ?? "Belirtilmemiş")
+                        </dd>
+
+                        <dt class="col-sm-4">Adres</dt>
+                        <dd class="col-sm-8 text-break">
+                            @(Model.Adres ?? "Belirtilmemiş")
+                        </dd>
+
+                        <dt class="col-sm-4">Hesap Durumu</dt>
+                        <dd class="col-sm-8">
+                            @(kilitli ? "Kilitli" : "Aktif")
+                        </dd>
+
+                    </dl>
+
+                    <hr />
+
+                    <form asp-action="HesapDurumu"
+                          asp-route-id="@Model.HayvanSahibiId"
+                          method="post"
+                          onsubmit="return confirm('Hesap durumunu değiştirmek istiyor musunuz?');">
+
+                        @if (kilitli)
+                        {
+                            <button type="submit"
+                                    name="kilitle"
+                                    value="false"
+                                    class="btn btn-success">
+
+                                Hesap Kilidini Aç
+
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="submit"
+                                    name="kilitle"
+                                    value="true"
+                                    class="btn btn-outline-danger">
+
+                                Hesabı Kilitle
+
+                            </button>
+                        }
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Gelecek modüller -->
+    <div class="row g-3">
+
+        <div class="col-md-6">
+
+            <div class="card bg-light h-100">
+                <div class="card-body p-4">
+
+                    <h5>🐾 Evcil Hayvanları</h5>
+
+                    <p class="text-muted">
+                        Kullanıcıya ait evcil hayvan kayıtları.
+                    </p>
+
+                    <span class="badge bg-secondary">
+                        Sonraki modülde
+                    </span>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card bg-light h-100">
+                <div class="card-body p-4">
+
+                    <h5>📅 Randevu Geçmişi</h5>
+
+                    <p class="text-muted">
+                        Kullanıcının veteriner randevuları.
+                    </p>
+
+                    <span class="badge bg-secondary">
+                        Sonraki modüllerde
+                    </span>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Hayvan Sahibi Listesine Dön
+
+    </a>
+
+</div>

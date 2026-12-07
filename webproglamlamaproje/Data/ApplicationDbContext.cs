@@ -19,6 +19,8 @@ namespace webproglamlamaproje.Data
 
         public DbSet<VeterinerMusaitlik> VeterinerMusaitlikleri { get; set; }
 
+        public DbSet<HayvanSahibi> HayvanSahipleri { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -94,6 +96,20 @@ namespace webproglamlamaproje.Data
                     vm.Gun
                 })
                 .IsUnique();
+
+
+            // Hayvan sahibi - Identity kullanıcı ilişkisi
+            builder.Entity<HayvanSahibi>()
+                .HasOne(h => h.User)
+                .WithOne()
+                .HasForeignKey<HayvanSahibi>(h => h.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Her kullanıcı yalnızca bir profil oluşturabilir
+            builder.Entity<HayvanSahibi>()
+                .HasIndex(h => h.UserId)
+                .IsUnique();
+
 
         }
     }

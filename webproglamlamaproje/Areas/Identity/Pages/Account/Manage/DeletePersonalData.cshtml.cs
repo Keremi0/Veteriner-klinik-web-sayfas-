@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 using webproglamlamaproje.Data;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 
 namespace webproglamlamaproje.Areas.Identity.Pages.Account.Manage;
 
@@ -84,6 +86,26 @@ public class DeletePersonalDataModel : PageModel
                 ModelState.AddModelError(string.Empty, "Incorrect password.");
                 return Page();
             }
+        }
+
+        var db = HttpContext.RequestServices
+            .GetRequiredService<webproglamlamaproje.Data.ApplicationDbContext>();
+
+        bool profilVar = await db.HayvanSahipleri
+            .AnyAsync(h => h.UserId == user.Id);
+
+        bool veterinerVar = await db.Veterinerler
+            .AnyAsync(v => v.UserId == user.Id);
+
+        if (profilVar || veterinerVar)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Hesabınıza bağlı kayıtlar bulunduğundan " +
+                "doğrudan silme işlemi gerçekleştirilemiyor. " +
+                "Lütfen sistem yöneticisiyle iletişime geçiniz.");
+
+            return Page();
         }
 
         var result = await _userManager.DeleteAsync(user);

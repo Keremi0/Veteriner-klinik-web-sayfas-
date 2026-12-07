@@ -86,6 +86,75 @@ app.Use(async (context, next) =>
         }
     }
 
+
+
+    // Hayvan sahibi hesabının güvenlik kontrolü
+    if (context.User.Identity?.IsAuthenticated == true &&
+        context.User.IsInRole("Member"))
+    {
+        var memberDb = context.RequestServices
+            .GetRequiredService<ApplicationDbContext>();
+
+        var identityOptions = context.RequestServices
+            .GetRequiredService<
+                Microsoft.Extensions.Options.IOptions<IdentityOptions>>()
+            .Value;
+
+        var memberUserId = context.User
+            .FindFirst(identityOptions.ClaimsIdentity.UserIdClaimType)
+            ?.Value;
+
+        var oturumDamgasi = context.User
+            .FindFirst(identityOptions.ClaimsIdentity.SecurityStampClaimType)
+            ?.Value;
+
+        var hesap = await memberDb.Users
+            .AsNoTracking()
+            .Where(u => u.Id == memberUserId)
+            .Select(u => new
+            {
+                u.LockoutEnabled,
+                u.LockoutEnd,
+                u.SecurityStamp,
+
+                MemberMi = memberDb.UserRoles.Any(ur =>
+                    ur.UserId == u.Id &&
+                    memberDb.Roles.Any(r =>
+                        r.Id == ur.RoleId &&
+                        r.NormalizedName == "MEMBER"))
+            })
+            .FirstOrDefaultAsync();
+
+        bool hesapKilitli =
+            hesap != null &&
+            hesap.LockoutEnabled &&
+            hesap.LockoutEnd.HasValue &&
+            hesap.LockoutEnd.Value > DateTimeOffset.UtcNow;
+
+        bool oturumGecersiz =
+            hesap == null ||
+            !hesap.MemberMi ||
+            string.IsNullOrEmpty(oturumDamgasi) ||
+            oturumDamgasi != hesap.SecurityStamp;
+
+        if (hesapKilitli || oturumGecersiz)
+        {
+            await context.SignOutAsync(
+                IdentityConstants.ApplicationScheme);
+
+            context.Response.StatusCode =
+                StatusCodes.Status403Forbidden;
+
+            await context.Response.WriteAsync(
+                "Oturumunuz gecersiz veya hesabiniz kilitli. " +
+                "Lutfen tekrar giris yapiniz.");
+
+            return;
+        }
+    }
+
+
+
     await next(context);
 });
 

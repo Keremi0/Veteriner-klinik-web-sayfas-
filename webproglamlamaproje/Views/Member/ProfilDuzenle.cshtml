@@ -1,0 +1,222 @@
+﻿@model webproglamlamaproje.ViewModels.HayvanSahibiProfilViewModel
+
+@{
+    ViewData["Title"] = "Profilimi Düzenle";
+
+    var adBasHarf = string.IsNullOrWhiteSpace(Model.Ad)
+        ? ""
+        : Model.Ad.Substring(0, 1).ToUpper();
+
+    var soyadBasHarf = string.IsNullOrWhiteSpace(Model.Soyad)
+        ? ""
+        : Model.Soyad.Substring(0, 1).ToUpper();
+}
+
+<div class="container py-4">
+
+    <!-- Karşılama alanı -->
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small style="letter-spacing:1px;">
+            ÜYE PANELİ / PROFİLİM
+        </small>
+
+        <h2 class="fw-bold mt-3">
+            Profilimi Düzenle
+        </h2>
+
+        <p class="mb-0">
+            Kişisel ve iletişim bilgilerinizi güncelleyin.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Kullanıcı bilgileri -->
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body p-4 text-center">
+
+                    <div class="rounded-circle mx-auto mb-3
+                        d-flex align-items-center
+                        justify-content-center fw-bold"
+                         style="width:85px;height:85px;
+                        background:#ccfbf1;
+                        color:#0f766e;font-size:30px;">
+
+                        @adBasHarf@soyadBasHarf
+
+                    </div>
+
+                    <h4 class="fw-bold text-break">
+                        @Model.Ad @Model.Soyad
+                    </h4>
+
+                    <span class="badge bg-success">
+                        Hayvan Sahibi
+                    </span>
+
+                    <hr class="my-4" />
+
+                    <small class="text-muted">
+                        E-posta Adresi
+                    </small>
+
+                    <p class="fw-semibold text-break">
+                        @ViewData["Email"]
+                    </p>
+
+                    <a asp-area="Identity"
+                       asp-page="/Account/Manage/Index"
+                       class="btn btn-outline-secondary w-100">
+
+                        Hesap Ayarları
+
+                    </a>
+
+                    <p class="small text-muted mt-3 mb-0">
+                        E-posta ve şifre işlemleri için
+                        hesap ayarlarını kullanabilirsiniz.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Profil düzenleme formu -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-2">
+                        Kişisel Bilgiler
+                    </h5>
+
+                    <p class="text-muted mb-4">
+                        Güncellemek istediğiniz bilgileri düzenleyin.
+                    </p>
+
+                    <form asp-controller="Member"
+                          asp-action="ProfilDuzenle"
+                          method="post">
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3"></div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Ad"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Ad"
+                                       class="form-control"
+                                       autocomplete="given-name" />
+
+                                <span asp-validation-for="Ad"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Soyad"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Soyad"
+                                       class="form-control"
+                                       autocomplete="family-name" />
+
+                                <span asp-validation-for="Soyad"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Telefon"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Telefon"
+                                       type="tel"
+                                       class="form-control"
+                                       autocomplete="tel"
+                                       placeholder="05xx xxx xx xx" />
+
+                                <span asp-validation-for="Telefon"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Adres"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <textarea asp-for="Adres"
+                                          class="form-control"
+                                          rows="4"
+                                          autocomplete="street-address">
+                                </textarea>
+
+                                <span asp-validation-for="Adres"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+
+                        
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-success px-4 py-2"
+                                    style="background:#0f766e;
+                                border-color:#0f766e;">
+
+                                Değişiklikleri Kaydet
+
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary px-4 py-2">
+
+                                Vazgeç
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

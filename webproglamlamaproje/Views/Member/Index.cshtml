@@ -1,14 +1,472 @@
-﻿@{
+﻿@model webproglamlamaproje.Models.HayvanSahibi
+
+@{
     ViewData["Title"] = "Hayvan Sahibi Paneli";
+
+    var tamamlananAlan = new[]
+    {
+        Model.Ad,
+        Model.Soyad,
+        Model.User.PhoneNumber,
+        Model.Adres
+    }.Count(x => !string.IsNullOrWhiteSpace(x));
+
+    var profilYuzdesi = tamamlananAlan * 25;
+
+    var adBasHarf = string.IsNullOrWhiteSpace(Model.Ad)
+        ? ""
+        : Model.Ad.Substring(0, 1).ToUpper();
+
+    var soyadBasHarf = string.IsNullOrWhiteSpace(Model.Soyad)
+        ? ""
+        : Model.Soyad.Substring(0, 1).ToUpper();
+
+    var basHarf = adBasHarf + soyadBasHarf;
 }
 
-<div class="container mt-4">
-    <h1>Hayvan Sahibi Paneli</h1>
-    <hr />
+<style>
+    .member-dashboard {
+        color: #1e293b;
+    }
 
-    <p>Hoş geldiniz, @User.Identity?.Name</p>
+        .member-dashboard .dashboard-header {
+            background: linear-gradient(120deg, #134e4a, #0f766e);
+            border-radius: 20px;
+            padding: 35px;
+            color: white;
+        }
 
-    <div class="alert alert-primary">
-        Hayvan sahibi paneline başarıyla giriş yaptınız.
+        .member-dashboard .dashboard-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+        }
+
+        .member-dashboard .stat-value {
+            font-size: 27px;
+            font-weight: 700;
+            color: #134e4a;
+            margin-top: 8px;
+        }
+
+        .member-dashboard .stat-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .member-dashboard .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: #ccfbf1;
+            color: #0f766e;
+            font-size: 32px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+        }
+
+        .member-dashboard .profile-label {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .member-dashboard .profile-value {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .member-dashboard .module-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+            .member-dashboard .module-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+            }
+
+        .member-dashboard .module-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            margin-bottom: 18px;
+        }
+
+        .member-dashboard .icon-green {
+            background: #ccfbf1;
+            color: #0f766e;
+        }
+
+        .member-dashboard .icon-blue {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .member-dashboard .icon-orange {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .member-dashboard .module-description {
+            color: #64748b;
+            font-size: 14px;
+            flex-grow: 1;
+        }
+
+        .member-dashboard .primary-button {
+            background: #0f766e;
+            border-color: #0f766e;
+            color: #ffffff;
+        }
+
+            .member-dashboard .primary-button:hover {
+                background: #115e59;
+                border-color: #115e59;
+                color: #ffffff;
+            }
+</style>
+
+<div class="container member-dashboard py-4">
+
+    <!-- Karşılama alanı -->
+    <div class="dashboard-header mb-4">
+
+        <small style="letter-spacing:1px;">
+            VETERİNER KLİNİĞİ / ÜYE PANELİ
+        </small>
+
+        <div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mt-3">
+
+            <div>
+                <h2 class="fw-bold">
+                    Hoş geldiniz, @Model.Ad!
+                </h2>
+
+                <p class="mb-0" style="color:#ccfbf1;">
+                    Sevimli dostlarınızın sağlığı için
+                    her şey bir arada.
+                </p>
+            </div>
+
+            <div style="font-size:55px;">🐾</div>
+
+        </div>
+
     </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["Basari"]
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["Hata"]
+        </div>
+    }
+
+    <!-- İstatistik kartları -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="dashboard-card">
+
+                <div class="stat-label">
+                    👤 Profil Tamamlanma
+                </div>
+
+                <div class="stat-value">
+                    @(profilYuzdesi)%
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-card">
+
+                <div class="stat-label">
+                    🔒 Hesap Durumu
+                </div>
+
+                <div class="stat-value text-success">
+                    Aktif
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-card">
+
+                <div class="stat-label">
+                    📅 Profil Kayıt Tarihi
+                </div>
+
+                <div class="stat-value">
+                    @Model.KayitTarihi.ToString("dd.MM.yyyy")
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Profil bilgileri -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-4">
+
+            <div class="dashboard-card text-center">
+
+                <div class="profile-avatar">
+                    @basHarf
+                </div>
+
+                <h4 class="fw-bold text-break">
+                    @Model.Ad @Model.Soyad
+                </h4>
+
+                <p class="text-muted">Hayvan Sahibi</p>
+
+                <hr />
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <small>Profil Tamamlanma</small>
+
+                    <small class="text-success fw-bold">
+                        @(profilYuzdesi)%
+                    </small>
+
+                </div>
+
+                <div class="progress mb-3"
+                     style="height:8px;"
+                     role="progressbar"
+                     aria-label="Profil tamamlanma oranı"
+                     aria-valuenow="@profilYuzdesi"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+
+                    <div class="progress-bar"
+                         style="width:@(profilYuzdesi)%;
+                        background:#0f766e;">
+                    </div>
+
+                </div>
+
+                @if (profilYuzdesi < 100)
+                {
+                    <p class="small text-muted">
+                        İsterseniz telefon ve adres bilgilerinizi
+                        ekleyerek profilinizi tamamlayabilirsiniz.
+                    </p>
+                }
+
+                <div class="d-grid gap-2 mt-4">
+
+                    <a asp-controller="Member"
+                       asp-action="ProfilDuzenle"
+                       class="btn primary-button">
+                        Profilimi Düzenle
+                    </a>
+
+                    <a asp-area="Identity"
+                       asp-page="/Account/Manage/Index"
+                       class="btn btn-outline-secondary">
+                        Hesap Ayarları
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-8">
+
+            <div class="dashboard-card">
+
+                <h5 class="fw-bold mb-4">
+                    Kişisel Bilgilerim
+                </h5>
+
+                <div class="mb-3">
+                    <div class="profile-label">Ad Soyad</div>
+                    <div class="profile-value">
+                        @Model.Ad @Model.Soyad
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="mb-3">
+                    <div class="profile-label">E-posta</div>
+                    <div class="profile-value">
+                        @Model.User.Email
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="mb-3">
+                    <div class="profile-label">Telefon</div>
+                    <div class="profile-value">
+                        @(Model.User.PhoneNumber ?? "Belirtilmemiş")
+                    </div>
+                </div>
+
+                <hr />
+
+                <div>
+                    <div class="profile-label">Adres</div>
+                    <div class="profile-value">
+                        @(Model.Adres ?? "Belirtilmemiş")
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Yönetim alanları -->
+    <h4 class="fw-bold mb-2">Yönetim Alanlarım</h4>
+
+    <p class="text-muted mb-4">
+        Evcil hayvanlarınız ve hesabınız için yönetim seçenekleri.
+    </p>
+
+    <div class="row g-3">
+
+        <!-- Evcil Hayvan Yönetimi -->
+        <div class="col-md-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="module-icon icon-green">🐾</div>
+
+                <h5 class="fw-bold">Evcil Hayvanlarım</h5>
+
+                <p class="module-description">
+                    Evcil hayvanlarınızı kaydedin,
+                    bilgilerini görüntüleyin ve düzenleyin.
+                </p>
+
+                <hr />
+
+                <small class="text-muted">
+                    Sonraki modülde
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- Randevu Yönetimi -->
+        <div class="col-md-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="module-icon icon-blue">📅</div>
+
+                <h5 class="fw-bold">Randevularım</h5>
+
+                <p class="module-description">
+                    Veteriner randevusu oluşturun
+                    ve randevu geçmişinizi takip edin.
+                </p>
+
+                <hr />
+
+                <small class="text-muted">
+                    Sonraki modüllerde
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- Aşı Takibi -->
+        <div class="col-md-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="module-icon icon-orange">💉</div>
+
+                <h5 class="fw-bold">Aşı Takibi</h5>
+
+                <p class="module-description">
+                    Aşı kayıtlarını ve yaklaşan
+                    aşı tarihlerini görüntüleyin.
+                </p>
+
+                <hr />
+
+                <small class="text-muted">
+                    Sonraki modüllerde
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- Hesap Güvenliği -->
+        <div class="col-md-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="module-icon icon-green">🔒</div>
+
+                <h5 class="fw-bold">Hesap Güvenliği</h5>
+
+                <p class="module-description">
+                    Şifrenizi ve hesap güvenliği
+                    ayarlarınızı yönetin.
+                </p>
+
+                <hr />
+
+                <a asp-area="Identity"
+                   asp-page="/Account/Manage/Index"
+                   class="btn primary-button">
+
+                    Hesabımı Yönet →
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="text-center text-muted small mt-5">
+        Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+    </div>
+
 </div>
+

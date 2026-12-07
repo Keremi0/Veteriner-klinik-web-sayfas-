@@ -1,0 +1,188 @@
+﻿@model webproglamlamaproje.ViewModels.HayvanSahibiProfilViewModel
+
+@{
+    ViewData["Title"] = "Profil Oluştur";
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small style="letter-spacing:1px;">
+            VETERİNER KLİNİĞİ / ÜYE PANELİ
+        </small>
+
+        <h2 class="fw-bold mt-3">
+            🐾 Aramıza Hoş Geldiniz!
+        </h2>
+
+        <p class="mb-0">
+            Evcil hayvanlarınızı sisteme kaydetmeden önce
+            kişisel profilinizi oluşturun.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Hesap bilgileri -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="rounded-3 p-3 mb-3 d-inline-block"
+                         style="background:#ccfbf1;font-size:28px;">
+                        👤
+                    </div>
+
+                    <h5 class="fw-bold mb-4">
+                        Hesap Bilgileriniz
+                    </h5>
+
+                    <small class="text-muted">E-posta</small>
+
+                    <p class="fw-semibold text-break">
+                        @ViewData["Email"]
+                    </p>
+
+                    <small class="text-muted">Hesap Türü</small>
+
+                    <p>
+                        <span class="badge bg-success">
+                            Hayvan Sahibi
+                        </span>
+                    </p>
+
+                    <hr />
+
+                    <p class="small text-muted mb-0">
+                        Profil bilgileriniz yalnızca yetkili
+                        kullanıcılar tarafından görüntülenebilir.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Profil oluşturma formu -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-2">
+                        Kişisel Bilgiler
+                    </h5>
+
+                    <p class="text-muted mb-4">
+                        Lütfen aşağıdaki bilgileri doldurunuz.
+                    </p>
+
+                    <form asp-controller="Member"
+                          asp-action="ProfilOlustur"
+                          method="post">
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3"></div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Ad"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Ad"
+                                       class="form-control"
+                                       autocomplete="given-name"
+                                       placeholder="Adınız" />
+
+                                <span asp-validation-for="Ad"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Soyad"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Soyad"
+                                       class="form-control"
+                                       autocomplete="family-name"
+                                       placeholder="Soyadınız" />
+
+                                <span asp-validation-for="Soyad"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Telefon"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Telefon"
+                                       type="tel"
+                                       class="form-control"
+                                       autocomplete="tel"
+                                       placeholder="05xx xxx xx xx" />
+
+                                <span asp-validation-for="Telefon"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Adres"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <textarea asp-for="Adres"
+                                          class="form-control"
+                                          rows="4"
+                                          autocomplete="street-address"
+                                          placeholder="Adresinizi giriniz">
+                                </textarea>
+
+                                <span asp-validation-for="Adres"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <button type="submit"
+                                class="btn btn-success px-4 py-2">
+                            Profilimi Oluştur →
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,283 @@
+﻿@model webproglamlamaproje.Models.EvcilHayvan
+@using webproglamlamaproje.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Evcil Hayvan Detayları";
+
+    var kultur = new CultureInfo("tr-TR");
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+    var yas = bugun.Year - Model.DogumTarihi.Year;
+
+    if (Model.DogumTarihi.AddYears(yas) > bugun)
+    {
+        yas--;
+    }
+
+    var yasMetni = yas < 1
+        ? "1 yaşından küçük"
+        : yas + " yaşında";
+
+    var cinsiyet = Model.Cinsiyet switch
+    {
+        HayvanCinsiyet.Erkek => "Erkek",
+        HayvanCinsiyet.Disi => "Dişi",
+        _ => "Bilinmiyor"
+    };
+
+    var simge = Model.Tur.Trim().ToLower(kultur) switch
+    {
+        "kedi" => "🐱",
+        "köpek" => "🐶",
+        "kuş" => "🐦",
+        "tavşan" => "🐰",
+        "hamster" => "🐹",
+        "kaplumbağa" => "🐢",
+        "balık" => "🐟",
+        _ => "🐾"
+    };
+}
+
+<div class="container py-4">
+
+    <!-- Başlık -->
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>
+            ÜYE PANELİ / EVCİL HAYVAN DETAYLARI
+        </small>
+
+        <h2 class="fw-bold mt-3">@Model.Ad</h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            @Model.Tur · @Model.Irk
+        </p>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <!-- Hayvan profil kartı -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body text-center p-4">
+
+                    <div class="rounded-circle mx-auto mb-4
+                        d-flex align-items-center
+                        justify-content-center"
+                         style="width:130px;height:130px;
+                        background:#ccfbf1;
+                        font-size:65px;">
+
+                        @simge
+
+                    </div>
+
+                    <h3 class="fw-bold text-break">
+                        @Model.Ad
+                    </h3>
+
+                    <p class="text-muted">
+                        @Model.Irk
+                    </p>
+
+                    <span class="badge bg-success">
+                        Kayıtlı Evcil Hayvan
+                    </span>
+
+                    <hr class="my-4" />
+
+                    <div class="d-grid gap-2">
+
+                        <a asp-action="Edit"
+                           asp-route-id="@Model.EvcilHayvanId"
+                           class="btn btn-success"
+                           style="background:#0f766e;border-color:#0f766e;">
+
+                            Bilgileri Düzenle
+
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@Model.EvcilHayvanId"
+                           class="btn btn-outline-danger">
+
+                            Kaydı Sil
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Hayvan bilgileri -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Hayvan Bilgileri
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+                                <small class="text-muted">Tür</small>
+                                <h6 class="fw-bold mt-2">
+                                    @Model.Tur
+                                </h6>
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+                                <small class="text-muted">Irk</small>
+                                <h6 class="fw-bold mt-2 text-break">
+                                    @Model.Irk
+                                </h6>
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+                                <small class="text-muted">Yaş</small>
+                                <h6 class="fw-bold mt-2">
+                                    @yasMetni
+                                </h6>
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+                                <small class="text-muted">Kilo</small>
+                                <h6 class="fw-bold mt-2">
+                                    @Model.Kilo.ToString("0.###", kultur) kg
+                                </h6>
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+                                <small class="text-muted">Cinsiyet</small>
+                                <h6 class="fw-bold mt-2">
+                                    @cinsiyet
+                                </h6>
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+                                <small class="text-muted">
+                                    Doğum Tarihi
+                                </small>
+                                <h6 class="fw-bold mt-2">
+                                    @Model.DogumTarihi.ToString("dd.MM.yyyy")
+                                </h6>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <small class="text-muted">
+                        Sisteme kayıt tarihi:
+                        @Model.KayitTarihi.ToString("dd.MM.yyyy")
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Gelecek modüller -->
+    <div class="row g-3">
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div style="font-size:35px;">💉</div>
+
+                    <h5 class="fw-bold mt-3">Aşı Geçmişi</h5>
+
+                    <p class="text-muted">
+                        Hayvanınızın aşı kayıtları ve
+                        yaklaşan aşı tarihleri.
+                    </p>
+
+                    <span class="badge bg-secondary">
+                        Sonraki modülde
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div style="font-size:35px;">📋</div>
+
+                    <h5 class="fw-bold mt-3">
+                        Randevu ve Muayene Geçmişi
+                    </h5>
+
+                    <p class="text-muted">
+                        Geçmiş randevular ve veteriner
+                        muayene kayıtları.
+                    </p>
+
+                    <span class="badge bg-secondary">
+                        Sonraki modüllerde
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Evcil Hayvanlarıma Dön
+
+    </a>
+
+</div>

@@ -1,0 +1,267 @@
+﻿@model webproglamlamaproje.ViewModels.EvcilHayvanCreateViewModel
+@using webproglamlamaproje.Models
+
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan";
+
+    var bugun = DateTime.Today.ToString(
+        "yyyy-MM-dd",
+        System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small style="letter-spacing:1px;">
+            ÜYE PANELİ / EVCİL HAYVANLARIM
+        </small>
+
+        <h2 class="fw-bold mt-3">
+            🐾 Evcil Hayvan Ekle
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            Evcil hayvanınızın bilgilerini sisteme kaydedin.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Bilgilendirme alanı -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="rounded-3 d-inline-block p-3 mb-3"
+                         style="background:#ccfbf1;font-size:35px;">
+                        🐾
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Yeni Evcil Hayvan
+                    </h5>
+
+                    <p class="text-muted">
+                        Hayvanınızın sağlık geçmişini,
+                        aşılarını ve randevularını
+                        tek bir yerden takip edebilirsiniz.
+                    </p>
+
+                    <hr />
+
+                    <h6 class="fw-semibold">Kayıt Bilgileri</h6>
+
+                    <ul class="small text-muted ps-3">
+                        <li class="mb-2">Temel hayvan bilgileri</li>
+                        <li class="mb-2">Doğum tarihi ve kilo</li>
+                        <li class="mb-2">Tür ve ırk bilgileri</li>
+                        <li>Otomatik sahiplik bağlantısı</li>
+                    </ul>
+
+                    <div class="rounded-3 p-3 mt-3"
+                         style="background:#f0fdfa;color:#115e59;">
+
+                        <small>
+                            🔒 Hayvan kayıtlarınız
+                            hesabınızla ilişkilendirilir.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Kayıt formu -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-2">
+                        Evcil Hayvan Bilgileri
+                    </h5>
+
+                    <p class="text-muted mb-4">
+                        Lütfen tüm bilgileri eksiksiz doldurun.
+                    </p>
+
+                    <form asp-action="Create" method="post">
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3"></div>
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+
+                                <label asp-for="Ad"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Ad"
+                                       class="form-control"
+                                       placeholder="Örn: Pamuk" />
+
+                                <span asp-validation-for="Ad"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Tur"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Tur"
+                                       class="form-control"
+                                       list="hayvanTurleri"
+                                       placeholder="Tür seçin veya yazın" />
+
+                                <datalist id="hayvanTurleri">
+                                    <option value="Kedi"></option>
+                                    <option value="Köpek"></option>
+                                    <option value="Kuş"></option>
+                                    <option value="Tavşan"></option>
+                                    <option value="Hamster"></option>
+                                    <option value="Kaplumbağa"></option>
+                                    <option value="Balık"></option>
+                                    <option value="Diğer"></option>
+                                </datalist>
+
+                                <span asp-validation-for="Tur"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Irk"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Irk"
+                                       class="form-control"
+                                       placeholder="Örn: British Shorthair" />
+
+                                <span asp-validation-for="Irk"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Cinsiyet"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <select asp-for="Cinsiyet"
+                                        asp-items="Html.GetEnumSelectList<HayvanCinsiyet>()"
+                                        class="form-select">
+
+                                    <option value="">
+                                        Cinsiyet seçiniz
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="Cinsiyet"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="DogumTarihi"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="DogumTarihi"
+                                       type="date"
+                                       max="@bugun"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       class="form-control" />
+
+                                <span asp-validation-for="DogumTarihi"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Kilo"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input asp-for="Kilo"
+                                           type="text"
+                                           inputmode="decimal"
+                                           class="form-control"
+                                           placeholder="Örn: 4,5" />
+
+                                    <span class="input-group-text">
+                                        kg
+                                    </span>
+
+                                </div>
+
+                                <span asp-validation-for="Kilo"
+                                      class="text-danger"></span>
+
+                                <small class="text-muted">
+                                    Örnek: 4,5 veya 0,040
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-success px-4 py-2"
+                                    style="background:#0f766e;border-color:#0f766e;">
+
+                                Hayvanımı Kaydet
+
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary px-4 py-2">
+
+                                Vazgeç
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -35,6 +35,7 @@ namespace webproglamlamaproje.Controllers
         }
 
         // Hayvan sahibi kişisel paneli
+
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -50,14 +51,37 @@ namespace webproglamlamaproje.Controllers
                 .Include(h => h.User)
                 .FirstOrDefaultAsync(h => h.UserId == userId);
 
-            // Profil yoksa oluşturma sayfasına yönlendir
             if (hayvanSahibi == null)
             {
                 return RedirectToAction(nameof(ProfilOlustur));
             }
 
+            // Yalnızca giriş yapan üyeye ait hayvan türleri
+            var hayvanTurleri = await _context.EvcilHayvanlar
+                .AsNoTracking()
+                .Where(e =>
+                    e.HayvanSahibiId == hayvanSahibi.HayvanSahibiId)
+                .Select(e => e.Tur)
+                .ToListAsync();
+
+            // Dinamik istatistikler
+            ViewData["ToplamHayvan"] = hayvanTurleri.Count;
+
+            ViewData["KediSayisi"] = hayvanTurleri.Count(t =>
+                string.Equals(
+                    t.Trim(),
+                    "Kedi",
+                    StringComparison.OrdinalIgnoreCase));
+
+            ViewData["KopekSayisi"] = hayvanTurleri.Count(t =>
+                string.Equals(
+                    t.Trim(),
+                    "Köpek",
+                    StringComparison.OrdinalIgnoreCase));
+
             return View(hayvanSahibi);
         }
+
 
         // Profil oluşturma formu
         [HttpGet]

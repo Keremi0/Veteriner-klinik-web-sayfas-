@@ -22,6 +22,12 @@
         : Model.Soyad.Substring(0, 1).ToUpper();
 
     var basHarf = adBasHarf + soyadBasHarf;
+
+    var toplamHayvan = (int)(ViewData["ToplamHayvan"] ?? 0);
+
+    var kediSayisi = (int)(ViewData["KediSayisi"] ?? 0);
+
+    var kopekSayisi = (int)(ViewData["KopekSayisi"] ?? 0);
 }
 
 <style>
@@ -233,6 +239,77 @@
 
     </div>
 
+    
+    <!-- Evcil hayvan istatistikleri -->
+    <h4 class="fw-bold mb-3">
+        Evcil Hayvan İstatistiklerim
+    </h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="dashboard-card">
+
+                <div class="stat-label">
+                    🐾 Toplam Evcil Hayvan
+                </div>
+
+                <div class="stat-value">
+                    @toplamHayvan
+                </div>
+
+                <small class="text-muted">
+                    Hesabınıza kayıtlı hayvanlar
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="dashboard-card">
+
+                <div class="stat-label">
+                    🐱 Kedi
+                </div>
+
+                <div class="stat-value">
+                    @kediSayisi
+                </div>
+
+                <small class="text-muted">
+                    Kayıtlı kedileriniz
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="dashboard-card">
+
+                <div class="stat-label">
+                    🐶 Köpek
+                </div>
+
+                <div class="stat-value">
+                    @kopekSayisi
+                </div>
+
+                <small class="text-muted">
+                    Kayıtlı köpekleriniz
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
     <!-- Profil bilgileri -->
     <div class="row g-4 mb-4">
 
@@ -362,29 +439,62 @@
 
     <div class="row g-3">
 
+        
+        
         <!-- Evcil Hayvan Yönetimi -->
         <div class="col-md-6 col-xl-3">
 
             <div class="module-card">
 
-                <div class="module-icon icon-green">🐾</div>
+                <div class="module-icon icon-green">
+                    🐾
+                </div>
 
-                <h5 class="fw-bold">Evcil Hayvanlarım</h5>
+                <h5 class="fw-bold">
+                    Evcil Hayvanlarım
+                </h5>
 
                 <p class="module-description">
                     Evcil hayvanlarınızı kaydedin,
-                    bilgilerini görüntüleyin ve düzenleyin.
+                    görüntüleyin ve düzenleyin.
                 </p>
 
-                <hr />
+                <div class="rounded-3 p-3 mb-3"
+                     style="background:#f0fdfa;color:#115e59;">
 
-                <small class="text-muted">
-                    Sonraki modülde
-                </small>
+                    <small>Kayıtlı Evcil Hayvan</small>
+
+                    <div class="fs-3 fw-bold">
+                        @toplamHayvan
+                    </div>
+
+                </div>
+
+                <div class="d-grid gap-2">
+
+                    <a asp-controller="EvcilHayvan"
+                       asp-action="Index"
+                       class="btn primary-button">
+
+                        Hayvanlarımı Yönet
+
+                    </a>
+
+                    <a asp-controller="EvcilHayvan"
+                       asp-action="Create"
+                       class="btn btn-outline-success">
+
+                        + Yeni Hayvan Ekle
+
+                    </a>
+
+                </div>
 
             </div>
 
         </div>
+
+
 
         <!-- Randevu Yönetimi -->
         <div class="col-md-6 col-xl-3">

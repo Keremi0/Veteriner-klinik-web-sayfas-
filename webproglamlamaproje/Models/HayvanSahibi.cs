@@ -31,6 +31,8 @@ namespace webproglamlamaproje.Models
 
         [ValidateNever]
         public IdentityUser User { get; set; } = null!;
+
+        public ICollection<EvcilHayvan> EvcilHayvanlar { get; set; }= new List<EvcilHayvan>();
     }
 }
 

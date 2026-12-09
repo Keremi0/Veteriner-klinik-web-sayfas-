@@ -1,0 +1,285 @@
+﻿@model webproglamlamaproje.Models.EvcilHayvan
+@using webproglamlamaproje.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Evcil Hayvan Detayları";
+
+    var kultur = new CultureInfo("tr-TR");
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+    var yas = bugun.Year - Model.DogumTarihi.Year;
+
+    if (Model.DogumTarihi.AddYears(yas) > bugun)
+    {
+        yas--;
+    }
+
+    var cinsiyet = Model.Cinsiyet switch
+    {
+        HayvanCinsiyet.Erkek => "Erkek",
+        HayvanCinsiyet.Disi => "Dişi",
+        _ => "Bilinmiyor"
+    };
+
+    var simge = Model.Tur.Trim()
+        .ToLower(kultur) switch
+    {
+        "kedi" => "🐱",
+        "köpek" => "🐶",
+        "kuş" => "🐦",
+        "tavşan" => "🐰",
+        "hamster" => "🐹",
+        "kaplumbağa" => "🐢",
+        "balık" => "🐟",
+        _ => "🐾"
+    };
+}
+
+<div class="container py-4">
+
+    <!-- Başlık -->
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>
+            YÖNETİM PANELİ / EVCİL HAYVAN DETAYLARI
+        </small>
+
+        <h2 class="fw-bold mt-3">
+            @Model.Ad
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            @Model.Tur · @Model.Irk
+        </p>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <!-- Hayvan profil kartı -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4 text-center">
+
+                    <div class="rounded-circle mx-auto mb-3
+                        d-flex align-items-center
+                        justify-content-center"
+                         style="width:120px;height:120px;
+                        background:#ccfbf1;
+                        font-size:60px;">
+
+                        @simge
+
+                    </div>
+
+                    <h3 class="fw-bold">@Model.Ad</h3>
+
+                    <p class="text-muted">
+                        @Model.Tur · @Model.Irk
+                    </p>
+
+                    <span class="badge bg-success">
+                        Kayıtlı Evcil Hayvan
+                    </span>
+
+                    <hr />
+
+                    <small class="text-muted">
+                        Hayvan ID
+                    </small>
+
+                    <p class="fw-bold">
+                        #@Model.EvcilHayvanId
+                    </p>
+
+                    <small class="text-muted">
+                        Kayıt Tarihi
+                    </small>
+
+                    <p class="fw-semibold">
+                        @Model.KayitTarihi.ToString("dd.MM.yyyy")
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Hayvan bilgileri -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Evcil Hayvan Bilgileri
+                    </h5>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-4">Hayvan Adı</dt>
+                        <dd class="col-sm-8">@Model.Ad</dd>
+
+                        <dt class="col-sm-4">Tür</dt>
+                        <dd class="col-sm-8">@Model.Tur</dd>
+
+                        <dt class="col-sm-4">Irk</dt>
+                        <dd class="col-sm-8">@Model.Irk</dd>
+
+                        <dt class="col-sm-4">Cinsiyet</dt>
+                        <dd class="col-sm-8">@cinsiyet</dd>
+
+                        <dt class="col-sm-4">Yaş</dt>
+                        <dd class="col-sm-8">
+                            @(yas < 1
+                                ? "1 yaşından küçük"
+                                : yas + " yaşında")
+                        </dd>
+
+                        <dt class="col-sm-4">Doğum Tarihi</dt>
+                        <dd class="col-sm-8">
+                            @Model.DogumTarihi.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-4">Kilo</dt>
+                        <dd class="col-sm-8">
+                            @Model.Kilo.ToString("0.###", kultur) kg
+                        </dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Hayvan sahibi bilgileri -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                👤 Hayvan Sahibi Bilgileri
+            </h5>
+
+            <dl class="row">
+
+                <dt class="col-sm-3">Ad Soyad</dt>
+                <dd class="col-sm-9">
+                    @Model.HayvanSahibi.Ad
+                    @Model.HayvanSahibi.Soyad
+                </dd>
+
+                <dt class="col-sm-3">E-posta</dt>
+                <dd class="col-sm-9 text-break">
+                    @Model.HayvanSahibi.User.Email
+                </dd>
+
+                <dt class="col-sm-3">Telefon</dt>
+                <dd class="col-sm-9">
+                    @(Model.HayvanSahibi.User.PhoneNumber
+                        ?? "Belirtilmemiş")
+                </dd>
+
+                <dt class="col-sm-3">Adres</dt>
+                <dd class="col-sm-9 text-break">
+                    @(Model.HayvanSahibi.Adres
+                        ?? "Belirtilmemiş")
+                </dd>
+
+            </dl>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a asp-controller="HayvanSahibiYonetim"
+                   asp-action="Details"
+                   asp-route-id="@Model.HayvanSahibiId"
+                   class="btn btn-outline-success">
+
+                    Hayvan Sahibini Görüntüle
+
+                </a>
+
+                <a asp-action="Index"
+                   asp-route-hayvanSahibiId="@Model.HayvanSahibiId"
+                   class="btn btn-outline-secondary">
+
+                    Sahibinin Diğer Hayvanları
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Gelecek modüller -->
+    <div class="row g-3">
+
+        <div class="col-md-6">
+
+            <div class="card bg-light h-100">
+                <div class="card-body p-4">
+
+                    <h5>💉 Aşı Geçmişi</h5>
+
+                    <p class="text-muted">
+                        Hayvana ait aşı kayıtları.
+                    </p>
+
+                    <span class="badge bg-secondary">
+                        Sonraki modülde
+                    </span>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card bg-light h-100">
+                <div class="card-body p-4">
+
+                    <h5>📋 Randevu ve Muayene Geçmişi</h5>
+
+                    <p class="text-muted">
+                        Hayvanın sağlık ve randevu kayıtları.
+                    </p>
+
+                    
+                    <a asp-controller="EvcilHayvanYonetim"
+                       asp-action="Index"
+                       asp-route-hayvanSahibiId="@Model.HayvanSahibiId"
+                       class="btn btn-outline-success">
+
+                        Evcil Hayvanlarını Görüntüle →
+
+                    </a>
+
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Evcil Hayvan Listesine Dön
+
+    </a>
+
+</div>

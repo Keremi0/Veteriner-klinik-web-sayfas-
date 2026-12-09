@@ -1,0 +1,404 @@
+﻿@model IEnumerable<webproglamlamaproje.Models.EvcilHayvan>
+@using webproglamlamaproje.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+
+    var kultur = new CultureInfo("tr-TR");
+    var hayvanlar = Model.ToList();
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+    var kediSayisi = hayvanlar.Count(h =>
+        string.Equals(h.Tur.Trim(), "Kedi",
+            StringComparison.OrdinalIgnoreCase));
+
+    var kopekSayisi = hayvanlar.Count(h =>
+        string.Equals(h.Tur.Trim(), "Köpek",
+            StringComparison.OrdinalIgnoreCase));
+}
+
+<style>
+    .pet-dashboard .pet-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #ffffff;
+        color: #1e293b;
+        height: 100%;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+        .pet-dashboard .pet-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(15,23,42,.08);
+        }
+
+    .pet-dashboard .pet-cover {
+        height: 170px;
+        background: linear-gradient(135deg,#ccfbf1,#f0fdfa);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 75px;
+    }
+
+    .pet-dashboard .stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+        height: 100%;
+        color: #1e293b;
+    }
+
+    .pet-dashboard .pet-label {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .pet-dashboard .pet-value {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .pet-dashboard .add-card {
+        border: 2px dashed #cbd5e1;
+        border-radius: 18px;
+        min-height: 350px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: #f8fafc;
+    }
+</style>
+
+<div class="container pet-dashboard py-4">
+
+    <!-- Başlık -->
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small style="letter-spacing:1px;">
+            ÜYE PANELİ / EVCİL HAYVANLARIM
+        </small>
+
+        <div class="d-flex flex-wrap align-items-center
+            justify-content-between gap-3 mt-3">
+
+            <div>
+
+                <h2 class="fw-bold">Evcil Hayvanlarım</h2>
+
+                <p class="mb-0" style="color:#ccfbf1;">
+                    Evcil hayvanlarınızın bilgilerini yönetin.
+                </p>
+
+            </div>
+
+            <div style="font-size:55px;">🐾</div>
+
+        </div>
+
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["Basari"]
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["Hata"]
+        </div>
+    }
+
+    <!-- İstatistikler -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+
+                <small class="text-muted">🐾 Toplam Hayvan</small>
+
+                <h2 class="fw-bold mt-2" style="color:#134e4a;">
+                    @hayvanlar.Count
+                </h2>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+
+                <small class="text-muted">🐱 Kedi</small>
+
+                <h2 class="fw-bold mt-2" style="color:#134e4a;">
+                    @kediSayisi
+                </h2>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+
+                <small class="text-muted">🐶 Köpek</small>
+
+                <h2 class="fw-bold mt-2" style="color:#134e4a;">
+                    @kopekSayisi
+                </h2>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Liste başlığı -->
+    <div class="d-flex flex-wrap justify-content-between
+        align-items-center gap-3 mb-4">
+
+        <div>
+
+            <h4 class="fw-bold mb-1">Dostlarım</h4>
+
+            <p class="text-muted mb-0">
+                @ViewData["HayvanSahibiAdi"]
+                hesabına ait kayıtlar.
+            </p>
+
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-success px-4"
+           style="background:#0f766e;border-color:#0f766e;">
+
+            + Yeni Hayvan Ekle
+
+        </a>
+
+    </div>
+
+    @if (!hayvanlar.Any())
+    {
+        <div class="card border-0 shadow-sm text-center mb-4">
+
+            <div class="card-body p-5">
+
+                <div style="font-size:65px;">🐾</div>
+
+                <h4 class="fw-bold mt-3">
+                    Henüz evcil hayvanınız bulunmuyor.
+                </h4>
+
+                <p class="text-muted">
+                    İlk evcil hayvanınızı ekleyerek başlayabilirsiniz.
+                </p>
+
+                <a asp-action="Create"
+                   class="btn btn-success px-4">
+
+                    İlk Evcil Hayvanı Ekle
+
+                </a>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var hayvan in hayvanlar)
+            {
+                // Hayvanın tamamlanmış yaşını hesapla
+                var yas = bugun.Year - hayvan.DogumTarihi.Year;
+
+                if (hayvan.DogumTarihi.AddYears(yas) > bugun)
+                {
+                    yas--;
+                }
+
+                var yasMetni = yas < 1
+                    ? "1 yaşından küçük"
+                    : yas + " yaşında";
+
+                // Tür simgesi
+                var simge = hayvan.Tur.Trim()
+                    .ToLower(kultur) switch
+                {
+                    "kedi" => "🐱",
+                    "köpek" => "🐶",
+                    "kuş" => "🐦",
+                    "tavşan" => "🐰",
+                    "hamster" => "🐹",
+                    "kaplumbağa" => "🐢",
+                    "balık" => "🐟",
+                    _ => "🐾"
+                };
+
+                var cinsiyet = hayvan.Cinsiyet switch
+                {
+                    HayvanCinsiyet.Erkek => "Erkek",
+                    HayvanCinsiyet.Disi => "Dişi",
+                    _ => "Bilinmiyor"
+                };
+
+                <div class="col-md-6 col-xl-4">
+
+                    <div class="pet-card">
+
+                        <div class="pet-cover" aria-hidden="true">
+                            @simge
+                        </div>
+
+                        <div class="p-4">
+
+                            <h4 class="fw-bold text-break">
+                                @hayvan.Ad
+                            </h4>
+
+                            <p class="text-muted text-break">
+                                @hayvan.Tur · @hayvan.Irk
+                            </p>
+
+                            <hr />
+
+                            <div class="row g-3">
+
+                                <div class="col-6">
+
+                                    <div class="pet-label">Yaş</div>
+
+                                    <div class="pet-value">
+                                        @yasMetni
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6">
+
+                                    <div class="pet-label">Kilo</div>
+
+                                    <div class="pet-value">
+                                        @hayvan.Kilo.ToString("0.###", kultur) kg
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6">
+
+                                    <div class="pet-label">Cinsiyet</div>
+
+                                    <div class="pet-value">
+                                        @cinsiyet
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6">
+
+                                    <div class="pet-label">
+                                        Doğum Tarihi
+                                    </div>
+
+                                    <div class="pet-value">
+                                        @hayvan.DogumTarihi.ToString("dd.MM.yyyy")
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            
+                            <hr />
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@hayvan.EvcilHayvanId"
+                                   class="btn btn-success flex-grow-1"
+                                   style="background:#0f766e;border-color:#0f766e;">
+
+                                    Detaylar
+
+                                </a>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@hayvan.EvcilHayvanId"
+                                   class="btn btn-outline-secondary">
+
+                                    Düzenle
+
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@hayvan.EvcilHayvanId"
+                                   class="btn btn-outline-danger">
+
+                                    Sil
+
+                                </a>
+
+                            </div>
+
+                            <small class="text-muted d-block mt-3">
+                                Kayıt: @hayvan.KayitTarihi.ToString("dd.MM.yyyy")
+                            </small>
+
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+            <!-- Yeni hayvan ekleme kartı -->
+            <div class="col-md-6 col-xl-4">
+
+                <div class="add-card">
+
+                    <div class="p-4">
+
+                        <div style="font-size:48px;color:#0f766e;">
+                            +
+                        </div>
+
+                        <h5 class="fw-bold">Yeni Dost Ekle</h5>
+
+                        <p class="text-muted small">
+                            Bir başka evcil hayvanınızı kaydedin.
+                        </p>
+
+                        <a asp-action="Create"
+                           class="btn btn-outline-success">
+
+                            Hayvan Ekle
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <a asp-controller="Member"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Üye Paneline Dön
+
+    </a>
+
+</div>

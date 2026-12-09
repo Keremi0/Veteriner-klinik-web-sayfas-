@@ -1,0 +1,327 @@
+﻿@model IEnumerable<webproglamlamaproje.Models.EvcilHayvan>
+@using webproglamlamaproje.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Evcil Hayvan Yönetimi";
+
+    var kultur = new CultureInfo("tr-TR");
+    var hayvanlar = Model.ToList();
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="container py-4">
+
+    <!-- Başlık -->
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>YÖNETİM PANELİ / EVCİL HAYVANLAR</small>
+
+        <h2 class="fw-bold mt-3">
+            🐾 Evcil Hayvan Yönetimi
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            Sistemdeki evcil hayvanları ve
+            sahiplerini görüntüleyin.
+        </p>
+
+    </div>
+
+    <!-- İstatistikler -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <small class="text-muted">
+                        🐾 Toplam Hayvan
+                    </small>
+
+                    <h2 class="fw-bold mt-2"
+                        style="color:#134e4a;">
+                        @ViewData["Toplam"]
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <small class="text-muted">🐱 Kedi</small>
+
+                    <h2 class="fw-bold mt-2"
+                        style="color:#134e4a;">
+                        @ViewData["KediSayisi"]
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <small class="text-muted">🐶 Köpek</small>
+
+                    <h2 class="fw-bold mt-2"
+                        style="color:#134e4a;">
+                        @ViewData["KopekSayisi"]
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Listeleme -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                Kayıtlı Evcil Hayvanlar
+            </h5>
+
+            <!-- Arama ve filtreleme -->
+            <form asp-action="Index"
+                  method="get"
+                  class="row g-2 mb-4">
+
+                <div class="col-lg-4">
+
+                    <input type="search"
+                           name="arama"
+                           value="@ViewData["Arama"]"
+                           class="form-control"
+                           aria-label="Hayvan veya sahip ara"
+                           placeholder="Hayvan veya sahibi ara..." />
+
+                </div>
+
+                <div class="col-lg-2">
+
+                    <select name="tur"
+                            asp-items="ViewBag.Turler"
+                            aria-label="Hayvan türü"
+                            class="form-select">
+
+                        <option value="">
+                            Tüm Türler
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-lg-3">
+
+                    <select name="hayvanSahibiId"
+                            asp-items="ViewBag.HayvanSahipleri"
+                            aria-label="Hayvan sahibi"
+                            class="form-select">
+
+                        <option value="">
+                            Tüm Sahipler
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-lg-3">
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            Filtrele
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Temizle
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hayvan</th>
+                            <th>Irk</th>
+                            <th>Hayvan Sahibi</th>
+                            <th>Yaş</th>
+                            <th>Kilo</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in hayvanlar)
+                        {
+                            var yas =
+                                bugun.Year -
+                                item.DogumTarihi.Year;
+
+                            if (item.DogumTarihi.AddYears(yas)
+                                > bugun)
+                            {
+                                yas--;
+                            }
+
+                            var simge = item.Tur.Trim()
+                                .ToLower(kultur) switch
+                            {
+                                "kedi" => "🐱",
+                                "köpek" => "🐶",
+                                "kuş" => "🐦",
+                                "tavşan" => "🐰",
+                                "hamster" => "🐹",
+                                "kaplumbağa" => "🐢",
+                                "balık" => "🐟",
+                                _ => "🐾"
+                            };
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="d-flex
+                                        align-items-center
+                                        gap-3">
+
+                                        <div class="rounded-3
+                                            d-flex
+                                            align-items-center
+                                            justify-content-center"
+                                             style="width:45px;
+                                            height:45px;
+                                            background:#ccfbf1;
+                                            font-size:25px;">
+
+                                            @simge
+
+                                        </div>
+
+                                        <div>
+
+                                            <div class="fw-semibold">
+                                                @item.Ad
+                                            </div>
+
+                                            <small class="text-muted">
+                                                @item.Tur
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>@item.Irk</td>
+
+                                <td>
+
+                                    <a asp-controller="HayvanSahibiYonetim"
+                                       asp-action="Details"
+                                       asp-route-id="@item.HayvanSahibiId"
+                                       class="text-decoration-none">
+
+                                        @item.HayvanSahibi.Ad
+                                        @item.HayvanSahibi.Soyad
+
+                                    </a>
+
+                                    <br />
+
+                                    <small class="text-muted">
+                                        @item.HayvanSahibi.User.Email
+                                    </small>
+
+                                </td>
+
+                                <td>
+                                    @(yas < 1
+                                        ? "1 yaşından küçük"
+                                        : yas + " yaş")
+                                </td>
+
+                                <td>
+                                    @item.Kilo.ToString("0.###", kultur) kg
+                                </td>
+
+                                <td>
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.EvcilHayvanId"
+                                       class="btn btn-outline-success btn-sm">
+
+                                        Detaylar
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!hayvanlar.Any())
+                        {
+                            <tr>
+                                <td colspan="6"
+                                    class="text-center text-muted p-5">
+
+                                    <h5>Evcil hayvan bulunamadı.</h5>
+
+                                    <p class="mb-0">
+                                        Arama kriterlerini değiştirebilirsiniz.
+                                    </p>
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <small class="text-muted">
+                @hayvanlar.Count kayıt gösteriliyor.
+            </small>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Admin Paneline Dön
+
+    </a>
+
+</div>

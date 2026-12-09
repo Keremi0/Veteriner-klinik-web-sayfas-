@@ -1,0 +1,110 @@
+﻿@model webproglamlamaproje.Models.EvcilHayvan
+
+@{
+    ViewData["Title"] = "Evcil Hayvan Sil";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm rounded-4">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center">
+
+                        <div class="rounded-circle mx-auto mb-3
+                            d-flex align-items-center
+                            justify-content-center"
+                             style="width:90px;height:90px;
+                            background:#fee2e2;
+                            font-size:45px;">
+
+                            🗑️
+
+                        </div>
+
+                        <h2 class="fw-bold">
+                            Evcil Hayvan Kaydını Sil
+                        </h2>
+
+                        <p class="text-muted">
+                            Bu kaydı silmek istediğinizden
+                            emin misiniz?
+                        </p>
+
+                    </div>
+
+                    <div class="alert alert-danger mt-4">
+
+                        <strong>Dikkat!</strong>
+
+                        <p class="mb-0 mt-1">
+                            Bu işlem geri alınamaz.
+                            Evcil hayvan kaydı sistemden
+                            kalıcı olarak kaldırılacaktır.
+                        </p>
+
+                    </div>
+
+                    <div class="border rounded-3 p-4 my-4">
+
+                        <dl class="row mb-0">
+
+                            <dt class="col-sm-4">Hayvan Adı</dt>
+                            <dd class="col-sm-8">@Model.Ad</dd>
+
+                            <dt class="col-sm-4">Tür</dt>
+                            <dd class="col-sm-8">@Model.Tur</dd>
+
+                            <dt class="col-sm-4">Irk</dt>
+                            <dd class="col-sm-8">@Model.Irk</dd>
+
+                            <dt class="col-sm-4">Doğum Tarihi</dt>
+                            <dd class="col-sm-8">
+                                @Model.DogumTarihi.ToString("dd.MM.yyyy")
+                            </dd>
+
+                        </dl>
+
+                    </div>
+
+                    <form asp-controller="EvcilHayvan"
+                          asp-action="Delete"
+                          asp-route-id="@Model.EvcilHayvanId"
+                          method="post">
+
+                        <div class="d-flex flex-wrap
+                            justify-content-center gap-3">
+
+                            <a asp-action="Details"
+                               asp-route-id="@Model.EvcilHayvanId"
+                               class="btn btn-outline-secondary px-4 py-2">
+
+                                Vazgeç
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-danger px-4 py-2">
+
+                                Evet, Kaydı Sil
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

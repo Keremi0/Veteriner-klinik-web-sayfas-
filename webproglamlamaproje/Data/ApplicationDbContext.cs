@@ -21,6 +21,8 @@ namespace webproglamlamaproje.Data
 
         public DbSet<HayvanSahibi> HayvanSahipleri { get; set; }
 
+        public DbSet<EvcilHayvan> EvcilHayvanlar { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -109,6 +111,14 @@ namespace webproglamlamaproje.Data
             builder.Entity<HayvanSahibi>()
                 .HasIndex(h => h.UserId)
                 .IsUnique();
+
+
+            // Hayvan sahibi - Evcil hayvan ilişkisi
+            builder.Entity<EvcilHayvan>()
+                .HasOne(e => e.HayvanSahibi)
+                .WithMany(h => h.EvcilHayvanlar)
+                .HasForeignKey(e => e.HayvanSahibiId)
+                .OnDelete(DeleteBehavior.Restrict);
 
 
         }

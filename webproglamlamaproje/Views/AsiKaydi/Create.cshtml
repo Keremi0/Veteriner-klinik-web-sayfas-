@@ -1,0 +1,240 @@
+﻿@model webproglamlamaproje.ViewModels.AsiKaydiCreateViewModel
+
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı";
+
+    var hastaSayisi =
+        (int)(ViewData["HastaSayisi"] ?? 0);
+
+    var bugun = DateTime.Today.ToString(
+        "yyyy-MM-dd",
+        System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>VETERİNER PANELİ / AŞI YÖNETİMİ</small>
+
+        <h2 class="fw-bold mt-3">
+            💉 Yeni Aşı Kaydı
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            Hastaya uygulanan aşının bilgilerini kaydedin.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Bilgilendirme kartı -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <div style="font-size:45px;">💉</div>
+
+                    <h5 class="fw-bold mt-3">
+                        Aşı Takip Sistemi
+                    </h5>
+
+                    <p class="text-muted">
+                        Hastalarınızın aşı geçmişini ve
+                        sonraki uygulama tarihlerini yönetin.
+                    </p>
+
+                    <hr />
+
+                    <small class="text-muted">
+                        Yetkili Hasta Sayısı
+                    </small>
+
+                    <h2 class="fw-bold"
+                        style="color:#0f766e;">
+
+                        @hastaSayisi
+
+                    </h2>
+
+                    <div class="rounded-3 p-3 mt-3"
+                         style="background:#f0fdfa;color:#115e59;">
+
+                        <small>
+                            Yalnızca yetkilendirildiğiniz
+                            hastalara aşı kaydı oluşturabilirsiniz.
+                        </small>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Aşı kayıt formu -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Aşı Bilgileri
+                    </h5>
+
+                    @if (hastaSayisi == 0)
+                    {
+                        <div class="alert alert-warning">
+
+                            Henüz yetkili olduğunuz bir hasta yok.
+                            Sistem yöneticisiyle iletişime geçiniz.
+
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post">
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3"></div>
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+
+                                <label asp-for="EvcilHayvanId"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <select asp-for="EvcilHayvanId"
+                                        asp-items="ViewBag.Hastalar"
+                                        class="form-select">
+
+                                    <option value="">
+                                        Hasta seçiniz
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="EvcilHayvanId"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="AsiAdi"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="AsiAdi"
+                                       class="form-control"
+                                       list="asiTurleri"
+                                       placeholder="Aşı adını giriniz" />
+
+                                <datalist id="asiTurleri">
+                                    <option value="Karma Aşı"></option>
+                                    <option value="Kuduz Aşısı"></option>
+                                    <option value="Lösemi Aşısı"></option>
+                                </datalist>
+
+                                <span asp-validation-for="AsiAdi"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="UygulamaTarihi"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="UygulamaTarihi"
+                                       type="date"
+                                       max="@bugun"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       class="form-control" />
+
+                                <span asp-validation-for="UygulamaTarihi"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="SonrakiAsiTarihi"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="SonrakiAsiTarihi"
+                                       type="date"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       class="form-control" />
+
+                                <span asp-validation-for="SonrakiAsiTarihi"
+                                      class="text-danger"></span>
+
+                                <small class="text-muted">
+                                    İsteğe bağlı
+                                </small>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Aciklama"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <textarea asp-for="Aciklama"
+                                          class="form-control"
+                                          rows="4"
+                                          placeholder="Aşı ile ilgili notlar..."></textarea>
+
+                                <span asp-validation-for="Aciklama"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <button type="submit"
+                                    disabled="@(hastaSayisi == 0)"
+                                    class="btn btn-success px-4"
+                                    style="background:#0f766e;border-color:#0f766e;">
+
+                                Aşı Kaydını Oluştur
+
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                Vazgeç
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

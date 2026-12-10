@@ -63,6 +63,10 @@ namespace webproglamlamaproje.Models
         public HayvanSahibi HayvanSahibi { get; set; }
             = null!;
 
+        // Evcil hayvanın aşı geçmişi
+        public ICollection<AsiKaydi> AsiKayitlari { get; set; }
+            = new List<AsiKaydi>();
+
         // Özel veri doğrulaması
         public IEnumerable<ValidationResult> Validate(
             ValidationContext validationContext)

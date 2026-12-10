@@ -371,6 +371,21 @@ namespace webproglamlamaproje.Controllers
                 return NotFound();
             }
 
+            bool asiKaydiVar = await _context.AsiKayitlari
+                .AnyAsync(a => a.EvcilHayvanId == id);
+
+            bool veterinerYetkisiVar = await _context.VeterinerHastalari
+                .AnyAsync(vh => vh.EvcilHayvanId == id);
+
+            if (asiKaydiVar || veterinerYetkisiVar)
+            {
+                TempData["Hata"] =
+                    "Hayvana bağlı aşı kayıtları veya veteriner yetkileri " +
+                    "bulunduğundan hayvan silinemez.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             try
             {
                 _context.EvcilHayvanlar.Remove(hayvan);

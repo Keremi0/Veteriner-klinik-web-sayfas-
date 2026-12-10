@@ -23,6 +23,10 @@ namespace webproglamlamaproje.Data
 
         public DbSet<EvcilHayvan> EvcilHayvanlar { get; set; }
 
+        public DbSet<AsiKaydi> AsiKayitlari { get; set; }
+
+        public DbSet<VeterinerHasta> VeterinerHastalari { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -118,6 +122,56 @@ namespace webproglamlamaproje.Data
                 .HasOne(e => e.HayvanSahibi)
                 .WithMany(h => h.EvcilHayvanlar)
                 .HasForeignKey(e => e.HayvanSahibiId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+            // Evcil hayvan - Aşı kaydı ilişkisi
+            builder.Entity<AsiKaydi>()
+                .HasOne(a => a.EvcilHayvan)
+                .WithMany(e => e.AsiKayitlari)
+                .HasForeignKey(a => a.EvcilHayvanId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Veteriner - Aşı kaydı ilişkisi
+            builder.Entity<AsiKaydi>()
+                .HasOne(a => a.Veteriner)
+                .WithMany(v => v.AsiKayitlari)
+                .HasForeignKey(a => a.VeterinerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Hayvanın aşı geçmişi sorguları için indeks
+            builder.Entity<AsiKaydi>()
+                .HasIndex(a => new
+                {
+                    a.EvcilHayvanId,
+                    a.UygulamaTarihi
+                });
+
+            // Yaklaşan aşı tarihi sorguları için indeks
+            builder.Entity<AsiKaydi>()
+                .HasIndex(a => a.SonrakiAsiTarihi);
+
+
+            // Veteriner - Hasta birleşik anahtarı
+            builder.Entity<VeterinerHasta>()
+                .HasKey(vh => new
+                {
+                    vh.VeterinerId,
+                    vh.EvcilHayvanId
+                });
+
+            // Veteriner ilişkisi
+            builder.Entity<VeterinerHasta>()
+                .HasOne(vh => vh.Veteriner)
+                .WithMany()
+                .HasForeignKey(vh => vh.VeterinerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Evcil hayvan ilişkisi
+            builder.Entity<VeterinerHasta>()
+                .HasOne(vh => vh.EvcilHayvan)
+                .WithMany()
+                .HasForeignKey(vh => vh.EvcilHayvanId)
                 .OnDelete(DeleteBehavior.Restrict);
 
 

@@ -566,6 +566,21 @@ namespace webproglamlamaproje.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            bool asiKaydiVar = await _context.AsiKayitlari
+                .AnyAsync(a => a.VeterinerId == id);
+
+            bool hastaYetkisiVar = await _context.VeterinerHastalari
+                .AnyAsync(vh => vh.VeterinerId == id);
+
+            if (asiKaydiVar || hastaYetkisiVar)
+            {
+                TempData["Hata"] =
+                    "Veterinere bağlı aşı kayıtları veya hasta yetkileri " +
+                    "bulunduğundan veteriner silinemez.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             var user = veteriner.User;
 
             var roller = await _userManager.GetRolesAsync(user);

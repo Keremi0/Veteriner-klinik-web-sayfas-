@@ -144,5 +144,171 @@ namespace webproglamlamaproje.Controllers
 
             return View(hayvan);
         }
+
+        // Veteriner yetkilendirme sayfası
+        [HttpGet]
+        public async Task<IActionResult> Veterinerler(int id)
+        {
+            var hayvan = await _context.EvcilHayvanlar
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e =>
+                    e.EvcilHayvanId == id);
+
+            if (hayvan == null)
+            {
+                return NotFound();
+            }
+
+            var yetkililer = await _context.VeterinerHastalari
+                .AsNoTracking()
+                .Include(vh => vh.Veteriner)
+                .ThenInclude(v => v.Klinik)
+                .Where(vh => vh.EvcilHayvanId == id)
+                .ToListAsync();
+
+            var yetkiliIdler = yetkililer
+                .Select(vh => vh.VeterinerId)
+                .ToList();
+
+            var veterinerler = await _context.Veterinerler
+                .AsNoTracking()
+                .Where(v =>
+                    v.AktifMi &&
+                    !yetkiliIdler.Contains(v.VeterinerId))
+                .OrderBy(v => v.Ad)
+                .Select(v => new
+                {
+                    v.VeterinerId,
+
+                    AdSoyad = v.Ad + " " + v.Soyad
+                        + " - " + v.Klinik.KlinikAdi
+                })
+                .ToListAsync();
+
+            ViewData["Yetkililer"] = yetkililer;
+
+            ViewData["Veterinerler"] = new SelectList(
+                veterinerler,
+                "VeterinerId",
+                "AdSoyad");
+
+            return View(hayvan);
+        }
+
+        // Veteriner yetkisi verme 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> HastaYetkisiVer(
+            int id, int veterinerId)
+        {
+            if (!ModelState.IsValid || id <= 0 || veterinerId <= 0)
+            {
+                return BadRequest();
+            }
+
+            bool hayvanVar = await _context.EvcilHayvanlar
+                .AnyAsync(e => e.EvcilHayvanId == id);
+
+            if (!hayvanVar)
+            {
+                return NotFound();
+            }
+
+            bool veterinerVar = await _context.Veterinerler
+                .AnyAsync(v =>
+                    v.VeterinerId == veterinerId &&
+                    v.AktifMi);
+
+            if (!veterinerVar)
+            {
+                TempData["Hata"] =
+                    "Geçerli ve aktif bir veteriner seçiniz.";
+
+                return RedirectToAction(
+                    nameof(Veterinerler), new { id });
+            }
+
+            bool yetkiVar = await _context.VeterinerHastalari
+                .AnyAsync(vh =>
+                    vh.VeterinerId == veterinerId &&
+                    vh.EvcilHayvanId == id);
+
+            if (yetkiVar)
+            {
+                TempData["Hata"] =
+                    "Veteriner zaten bu hastaya atanmış.";
+
+                return RedirectToAction(
+                    nameof(Veterinerler), new { id });
+            }
+
+            try
+            {
+                _context.VeterinerHastalari.Add(
+                    new VeterinerHasta
+                    {
+                        VeterinerId = veterinerId,
+                        EvcilHayvanId = id,
+                        YetkiTarihi = DateTime.UtcNow
+                    });
+
+                await _context.SaveChangesAsync();
+
+                TempData["Basari"] =
+                    "Veterinere hasta yetkisi verildi.";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Hata"] =
+                    "Yetki oluşturulamadı. Kayıt değişmiş olabilir.";
+            }
+
+            return RedirectToAction(
+                nameof(Veterinerler), new { id });
+        }
+
+        // Veteriner yetkisi kaldırma
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> HastaYetkisiKaldir(
+            int id, int veterinerId)
+        {
+            if (!ModelState.IsValid || id <= 0 || veterinerId <= 0)
+            {
+                return BadRequest();
+            }
+
+            var yetki = await _context.VeterinerHastalari
+                .FirstOrDefaultAsync(vh =>
+                    vh.EvcilHayvanId == id &&
+                    vh.VeterinerId == veterinerId);
+
+            if (yetki == null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                _context.VeterinerHastalari.Remove(yetki);
+
+                await _context.SaveChangesAsync();
+
+                TempData["Basari"] =
+                    "Veterinerin hasta yetkisi kaldırıldı.";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Hata"] =
+                    "Hasta yetkisi kaldırılamadı.";
+            }
+
+            return RedirectToAction(
+                nameof(Veterinerler), new { id });
+        }
+
+
     }
+
+
 }

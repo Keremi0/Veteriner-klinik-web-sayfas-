@@ -1,0 +1,179 @@
+﻿@model webproglamlamaproje.Models.EvcilHayvan
+@using webproglamlamaproje.Models
+
+@{
+    ViewData["Title"] = "Veteriner Yetkilendirme";
+
+    var yetkililer =
+        ViewData["Yetkililer"] as List<VeterinerHasta>
+        ?? new List<VeterinerHasta>();
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>YÖNETİM PANELİ / HASTA YETKİLENDİRME</small>
+
+        <h2 class="fw-bold mt-3">
+            @Model.Ad - Veteriner Yetkilendirme
+        </h2>
+
+        <p class="mb-0">
+            Hastaya erişebilecek veterinerleri belirleyin.
+        </p>
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Basari"]
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Hata"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                Yeni Veteriner Yetkilendir
+            </h5>
+
+            <form asp-action="HastaYetkisiVer"
+                  asp-route-id="@Model.EvcilHayvanId"
+                  method="post"
+                  class="row g-3">
+
+                <div class="col-md-8">
+
+                    <label for="veterinerId" class="form-label">
+                        Veteriner
+                    </label>
+
+                    <select id="veterinerId"
+                            name="veterinerId"
+                            asp-items="ViewBag.Veterinerler"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Veteriner seçiniz
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end">
+
+                    <button type="submit"
+                            class="btn btn-success w-100">
+
+                        Yetki Ver
+
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                Yetkili Veterinerler
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Veteriner</th>
+                            <th>Klinik</th>
+                            <th>Durum</th>
+                            <th>Yetki Tarihi</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in yetkililer)
+                        {
+                            <tr>
+                                <td>
+                                    @item.Veteriner.Ad
+                                    @item.Veteriner.Soyad
+                                </td>
+
+                                <td>
+                                    @item.Veteriner.Klinik.KlinikAdi
+                                </td>
+
+                                <td>
+                                    @(item.Veteriner.AktifMi
+                                        ? "Aktif" : "Pasif")
+                                </td>
+
+                                <td>
+                                    @item.YetkiTarihi.ToString("dd.MM.yyyy")
+                                </td>
+
+                                <td>
+                                    <form asp-action="HastaYetkisiKaldir"
+                                          asp-route-id="@Model.EvcilHayvanId"
+                                          method="post"
+                                          onsubmit="return confirm('Hasta yetkisi kaldırılsın mı?');">
+
+                                        <input type="hidden"
+                                               name="veterinerId"
+                                               value="@item.VeterinerId" />
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger btn-sm">
+                                            Yetkiyi Kaldır
+                                        </button>
+
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!yetkililer.Any())
+                        {
+                            <tr>
+                                <td colspan="5"
+                                    class="text-center text-muted p-4">
+
+                                    Henüz yetkili veteriner bulunmuyor.
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <a asp-action="Details"
+       asp-route-id="@Model.EvcilHayvanId"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Hayvan Detaylarına Dön
+
+    </a>
+
+</div>

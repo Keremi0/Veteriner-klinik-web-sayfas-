@@ -54,5 +54,9 @@ namespace webproglamlamaproje.Models
         // Müsaitlik ilişkileri
         public ICollection<VeterinerMusaitlik> Musaitlikler
         { get; set; } = new List<VeterinerMusaitlik>();
+
+        // Veteriner tarafından oluşturulan aşı kayıtları
+        public ICollection<AsiKaydi> AsiKayitlari { get; set; }
+            = new List<AsiKaydi>();
     }
 }

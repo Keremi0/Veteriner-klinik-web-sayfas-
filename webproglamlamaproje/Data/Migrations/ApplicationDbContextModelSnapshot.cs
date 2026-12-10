@@ -224,6 +224,49 @@ namespace webproglamlamaproje.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("webproglamlamaproje.Models.AsiKaydi", b =>
+                {
+                    b.Property<int>("AsiKaydiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AsiKaydiId"));
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("AsiAdi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("KayitTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly?>("SonrakiAsiTarihi")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("UygulamaTarihi")
+                        .HasColumnType("date");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AsiKaydiId");
+
+                    b.HasIndex("SonrakiAsiTarihi");
+
+                    b.HasIndex("VeterinerId");
+
+                    b.HasIndex("EvcilHayvanId", "UygulamaTarihi");
+
+                    b.ToTable("AsiKayitlari");
+                });
+
             modelBuilder.Entity("webproglamlamaproje.Models.EvcilHayvan", b =>
                 {
                     b.Property<int>("EvcilHayvanId")
@@ -459,6 +502,24 @@ namespace webproglamlamaproje.Data.Migrations
                     b.ToTable("Veterinerler");
                 });
 
+            modelBuilder.Entity("webproglamlamaproje.Models.VeterinerHasta", b =>
+                {
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YetkiTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("VeterinerId", "EvcilHayvanId");
+
+                    b.HasIndex("EvcilHayvanId");
+
+                    b.ToTable("VeterinerHastalari");
+                });
+
             modelBuilder.Entity("webproglamlamaproje.Models.VeterinerHizmet", b =>
                 {
                     b.Property<int>("VeterinerId")
@@ -556,6 +617,25 @@ namespace webproglamlamaproje.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("webproglamlamaproje.Models.AsiKaydi", b =>
+                {
+                    b.HasOne("webproglamlamaproje.Models.EvcilHayvan", "EvcilHayvan")
+                        .WithMany("AsiKayitlari")
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("webproglamlamaproje.Models.Veteriner", "Veteriner")
+                        .WithMany("AsiKayitlari")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+
+                    b.Navigation("Veteriner");
+                });
+
             modelBuilder.Entity("webproglamlamaproje.Models.EvcilHayvan", b =>
                 {
                     b.HasOne("webproglamlamaproje.Models.HayvanSahibi", "HayvanSahibi")
@@ -619,6 +699,25 @@ namespace webproglamlamaproje.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("webproglamlamaproje.Models.VeterinerHasta", b =>
+                {
+                    b.HasOne("webproglamlamaproje.Models.EvcilHayvan", "EvcilHayvan")
+                        .WithMany()
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("webproglamlamaproje.Models.Veteriner", "Veteriner")
+                        .WithMany()
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+
+                    b.Navigation("Veteriner");
+                });
+
             modelBuilder.Entity("webproglamlamaproje.Models.VeterinerHizmet", b =>
                 {
                     b.HasOne("webproglamlamaproje.Models.Hizmet", "Hizmet")
@@ -649,6 +748,11 @@ namespace webproglamlamaproje.Data.Migrations
                     b.Navigation("Veteriner");
                 });
 
+            modelBuilder.Entity("webproglamlamaproje.Models.EvcilHayvan", b =>
+                {
+                    b.Navigation("AsiKayitlari");
+                });
+
             modelBuilder.Entity("webproglamlamaproje.Models.HayvanSahibi", b =>
                 {
                     b.Navigation("EvcilHayvanlar");
@@ -663,6 +767,8 @@ namespace webproglamlamaproje.Data.Migrations
 
             modelBuilder.Entity("webproglamlamaproje.Models.Veteriner", b =>
                 {
+                    b.Navigation("AsiKayitlari");
+
                     b.Navigation("Musaitlikler");
 
                     b.Navigation("VeterinerHizmetleri");

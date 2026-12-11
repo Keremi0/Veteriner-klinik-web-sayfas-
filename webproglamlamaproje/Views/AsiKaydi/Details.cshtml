@@ -1,0 +1,165 @@
+﻿@model webproglamlamaproje.Models.AsiKaydi
+
+@{
+    ViewData["Title"] = "Aşı Kaydı Detayları";
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>VETERİNER PANELİ / AŞI DETAYLARI</small>
+
+        <h2 class="fw-bold mt-3">
+            💉 @Model.AsiAdi
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            @Model.EvcilHayvan.Ad adlı hastanın aşı kaydı.
+        </p>
+
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Basari"]
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+
+        <!-- Hasta kartı -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 text-center">
+
+                    <div class="rounded-circle mx-auto mb-3
+                        d-flex align-items-center
+                        justify-content-center"
+                         style="width:110px;height:110px;
+                        background:#ccfbf1;
+                        font-size:55px;">
+
+                        🐾
+
+                    </div>
+
+                    <h4 class="fw-bold">
+                        @Model.EvcilHayvan.Ad
+                    </h4>
+
+                    <p class="text-muted">
+                        @Model.EvcilHayvan.Tur ·
+                        @Model.EvcilHayvan.Irk
+                    </p>
+
+                    <hr />
+
+                    <small class="text-muted">Hasta ID</small>
+
+                    <p class="fw-bold">
+                        #@Model.EvcilHayvanId
+                    </p>
+
+                    <div class="d-grid">
+
+                        <a asp-action="Edit"
+                           asp-route-id="@Model.AsiKaydiId"
+                           class="btn btn-success"
+                           style="background:#0f766e;
+                            border-color:#0f766e;">
+
+                            Aşı Kaydını Düzenle
+
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Aşı bilgileri -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Aşı Bilgileri
+                    </h5>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-5">Aşı Kayıt ID</dt>
+                        <dd class="col-sm-7">
+                            #@Model.AsiKaydiId
+                        </dd>
+
+                        <dt class="col-sm-5">Aşı Adı</dt>
+                        <dd class="col-sm-7">
+                            @Model.AsiAdi
+                        </dd>
+
+                        <dt class="col-sm-5">Uygulama Tarihi</dt>
+                        <dd class="col-sm-7">
+                            @Model.UygulamaTarihi.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-5">Sonraki Aşı Tarihi</dt>
+                        <dd class="col-sm-7">
+                            @(Model.SonrakiAsiTarihi?
+                                .ToString("dd.MM.yyyy")
+                                ?? "Planlanmamış")
+                        </dd>
+
+                        <dt class="col-sm-5">Uygulayan Veteriner</dt>
+                        <dd class="col-sm-7">
+                            @Model.Veteriner.Ad
+                            @Model.Veteriner.Soyad
+                        </dd>
+
+                        <dt class="col-sm-5">Kayıt Tarihi</dt>
+                        <dd class="col-sm-7">
+                            @Model.KayitTarihi.ToString("dd.MM.yyyy")
+                        </dd>
+
+                    </dl>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Veteriner notu -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                📋 Veteriner Açıklaması
+            </h5>
+
+            <div class="rounded-3 p-3 text-break"
+                 style="background:#f8fafc;white-space:pre-wrap;">
+                @(string.IsNullOrWhiteSpace(Model.Aciklama)
+                    ? "Bu kayıt için açıklama girilmemiş."
+                    : Model.Aciklama)
+            </div>
+
+        </div>
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Aşı Kayıtlarına Dön
+
+    </a>
+
+</div>

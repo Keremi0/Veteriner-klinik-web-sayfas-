@@ -216,6 +216,56 @@
 
     </div>
 
+    
+    <!-- Aşı Geçmişi -->
+    <div class="row g-3 mt-3">
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="rounded-3 d-flex
+                        align-items-center
+                        justify-content-center"
+                         style="width:55px;height:55px;
+                        background:#ccfbf1;
+                        font-size:30px;">
+
+                        💉
+
+                    </div>
+
+                    <h5 class="fw-bold mt-3">
+                        Aşı Geçmişi
+                    </h5>
+
+                    <p class="text-muted">
+                        @Model.Ad adlı evcil hayvanınızın
+                        geçmiş aşı kayıtlarını, veteriner
+                        açıklamalarını ve sonraki aşı
+                        tarihlerini görüntüleyin.
+                    </p>
+
+                    <a asp-controller="AsiTakip"
+                       asp-action="Index"
+                       asp-route-hayvanId="@Model.EvcilHayvanId"
+                       class="btn btn-outline-success">
+
+                        Aşı Geçmişini Görüntüle →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
     <!-- Gelecek modüller -->
     <div class="row g-3">
 

@@ -1,0 +1,220 @@
+﻿@model webproglamlamaproje.Models.AsiKaydi
+
+@{
+    ViewData["Title"] = "Aşı Detayları";
+}
+
+<div class="container py-4">
+
+    <!-- Başlık -->
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>ÜYE PANELİ / AŞI DETAYLARI</small>
+
+        <h2 class="fw-bold mt-3">
+            💉 @Model.AsiAdi
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            @Model.EvcilHayvan.Ad adlı dostunuzun
+            aşı bilgileri.
+        </p>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <!-- Evcil hayvan kartı -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 text-center">
+
+                    <div class="rounded-circle mx-auto mb-3
+                        d-flex align-items-center
+                        justify-content-center"
+                         style="width:120px;height:120px;
+                        background:#ccfbf1;
+                        font-size:60px;">
+
+                        🐾
+
+                    </div>
+
+                    <h4 class="fw-bold">
+                        @Model.EvcilHayvan.Ad
+                    </h4>
+
+                    <p class="text-muted">
+                        @Model.EvcilHayvan.Tur ·
+                        @Model.EvcilHayvan.Irk
+                    </p>
+
+                    <hr />
+
+                    <div class="d-grid gap-2">
+
+                        <a asp-controller="EvcilHayvan"
+                           asp-action="Details"
+                           asp-route-id="@Model.EvcilHayvanId"
+                           class="btn btn-outline-success">
+
+                            Hayvan Bilgilerini Görüntüle
+
+                        </a>
+
+                        <a asp-controller="AsiTakip"
+                           asp-action="Index"
+                           asp-route-hayvanId="@Model.EvcilHayvanId"
+                           class="btn btn-outline-secondary">
+
+                            Diğer Aşı Kayıtları
+
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Aşı bilgileri -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Aşı Bilgileri
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+
+                                <small class="text-muted">
+                                    Aşı Adı
+                                </small>
+
+                                <h6 class="fw-bold mt-2 text-break">
+                                    @Model.AsiAdi
+                                </h6>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+
+                                <small class="text-muted">
+                                    Uygulayan Veteriner
+                                </small>
+
+                                <h6 class="fw-bold mt-2">
+                                    @Model.Veteriner.Ad
+                                    @Model.Veteriner.Soyad
+                                </h6>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+
+                                <small class="text-muted">
+                                    Uygulama Tarihi
+                                </small>
+
+                                <h6 class="fw-bold mt-2">
+                                    @Model.UygulamaTarihi.ToString("dd.MM.yyyy")
+                                </h6>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <div class="border rounded-3 p-3">
+
+                                <small class="text-muted">
+                                    Sonraki Aşı Tarihi
+                                </small>
+
+                                <h6 class="fw-bold mt-2"
+                                    style="color:#0f766e;">
+
+                                    @(Model.SonrakiAsiTarihi?.ToString("dd.MM.yyyy")
+                                        ?? "Planlanmamış")
+
+                                </h6>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <small class="text-muted">
+                        Kayıt tarihi:
+                        @Model.KayitTarihi.ToString("dd.MM.yyyy")
+                    </small>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Veteriner açıklaması -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                📋 Veteriner Açıklaması
+            </h5>
+
+            <div class="rounded-3 p-3 text-break"
+                 style="background:#f8fafc;white-space:pre-wrap;">
+                @(string.IsNullOrWhiteSpace(Model.Aciklama)
+                    ? "Bu aşı kaydı için açıklama bulunmuyor."
+                    : Model.Aciklama)
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="alert alert-light border">
+
+        <strong>Bilgilendirme</strong>
+
+        <p class="mb-0 mt-1">
+            Aşı kayıtları veterinerler tarafından oluşturulur.
+            Aşı bilgilerinde değişiklik yapılması gerekiyorsa
+            veterinerinizle iletişime geçiniz.
+        </p>
+
+    </div>
+
+    <a asp-controller="AsiTakip"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-2">
+
+        ← Aşı Geçmişime Dön
+
+    </a>
+
+</div>

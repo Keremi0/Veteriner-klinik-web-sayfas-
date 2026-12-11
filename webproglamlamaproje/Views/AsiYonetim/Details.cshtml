@@ -1,0 +1,231 @@
+﻿@model webproglamlamaproje.Models.AsiKaydi
+
+@{
+    ViewData["Title"] = "Aşı Kaydı Detayları";
+}
+
+<div class="container py-4">
+
+    <!-- Başlık -->
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>YÖNETİM PANELİ / AŞI DETAYLARI</small>
+
+        <h2 class="fw-bold mt-3">
+            💉 @Model.AsiAdi
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            @Model.EvcilHayvan.Ad adlı hayvanın
+            aşı kayıt bilgileri.
+        </p>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <!-- Hayvan bilgileri -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+
+                    <div class="rounded-circle mx-auto mb-3
+                        d-flex align-items-center
+                        justify-content-center"
+                         style="width:110px;height:110px;
+                        background:#ccfbf1;
+                        font-size:55px;">
+
+                        🐾
+
+                    </div>
+
+                    <h4 class="fw-bold">
+                        @Model.EvcilHayvan.Ad
+                    </h4>
+
+                    <p class="text-muted">
+                        @Model.EvcilHayvan.Tur ·
+                        @Model.EvcilHayvan.Irk
+                    </p>
+
+                    <hr />
+
+                    <div class="d-grid gap-2">
+
+                        <a asp-controller="EvcilHayvanYonetim"
+                           asp-action="Details"
+                           asp-route-id="@Model.EvcilHayvanId"
+                           class="btn btn-outline-success">
+
+                            Hayvan Bilgilerini Görüntüle
+
+                        </a>
+
+                        <a asp-controller="AsiYonetim"
+                           asp-action="Index"
+                           asp-route-hayvanId="@Model.EvcilHayvanId"
+                           class="btn btn-outline-secondary">
+
+                            Diğer Aşı Kayıtları
+
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Aşı bilgileri -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Aşı Bilgileri
+                    </h5>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-5">Aşı Kayıt ID</dt>
+                        <dd class="col-sm-7">#@Model.AsiKaydiId</dd>
+
+                        <dt class="col-sm-5">Aşı Adı</dt>
+                        <dd class="col-sm-7">@Model.AsiAdi</dd>
+
+                        <dt class="col-sm-5">Uygulama Tarihi</dt>
+                        <dd class="col-sm-7">
+                            @Model.UygulamaTarihi.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-5">Sonraki Aşı</dt>
+                        <dd class="col-sm-7">
+                            @(Model.SonrakiAsiTarihi?.ToString("dd.MM.yyyy")
+                                ?? "Planlanmamış")
+                        </dd>
+
+                        <dt class="col-sm-5">Kayıt Tarihi</dt>
+                        <dd class="col-sm-7">
+                            @Model.KayitTarihi.ToString("dd.MM.yyyy")
+                        </dd>
+
+                    </dl>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Hayvan sahibi ve veteriner -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold">
+                        👤 Hayvan Sahibi
+                    </h5>
+
+                    <p class="mt-3">
+                        @Model.EvcilHayvan.HayvanSahibi.Ad
+                        @Model.EvcilHayvan.HayvanSahibi.Soyad
+                    </p>
+
+                    <a asp-controller="HayvanSahibiYonetim"
+                       asp-action="Details"
+                       asp-route-id="@Model.EvcilHayvan.HayvanSahibiId"
+                       class="btn btn-outline-success">
+
+                        Sahip Profilini Görüntüle
+
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold">
+                        🩺 Uygulayan Veteriner
+                    </h5>
+
+                    <p class="mt-3">
+                        @Model.Veteriner.Ad
+                        @Model.Veteriner.Soyad
+                    </p>
+
+                    <p class="text-muted">
+                        @Model.Veteriner.UzmanlikAlani
+                    </p>
+
+                    <a asp-controller="VeterinerYonetim"
+                       asp-action="Details"
+                       asp-route-id="@Model.VeterinerId"
+                       class="btn btn-outline-success">
+
+                        Veteriner Profilini Görüntüle
+
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Açıklama -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                📋 Veteriner Açıklaması
+            </h5>
+
+            <div class="rounded-3 p-3 text-break"
+                 style="background:#f8fafc;white-space:pre-wrap;">
+                @(string.IsNullOrWhiteSpace(Model.Aciklama)
+                    ? "Açıklama bulunmuyor."
+                    : Model.Aciklama)
+            </div>
+
+        </div>
+    </div>
+
+    <!-- İşlemler -->
+    <div class="d-flex flex-wrap gap-2">
+
+        <a asp-controller="AsiYonetim"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            ← Aşı Kayıtlarına Dön
+
+        </a>
+
+        <a asp-controller="AsiYonetim"
+           asp-action="Delete"
+           asp-route-id="@Model.AsiKaydiId"
+           class="btn btn-outline-danger">
+
+            Aşı Kaydını Sil
+
+        </a>
+
+    </div>
+
+</div>

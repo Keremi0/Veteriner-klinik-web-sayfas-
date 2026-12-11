@@ -92,33 +92,23 @@ namespace webproglamlamaproje.Controllers
             ViewData["HastaSayisi"] = hastalar.Count;
         }
 
-        // Veterinerin kendi aşı kayıtları
-        [HttpGet]
-        public async Task<IActionResult> Index()
+
+        // Veterinerin erişebileceği kendi aşı kayıtları
+        private IQueryable<AsiKaydi> KendiAsiKayitlarim(
+            int veterinerId)
         {
-            var veterinerId = await AktifVeterinerIdGetir();
-
-            if (!veterinerId.HasValue)
-            {
-                return Forbid();
-            }
-
             var yetkiliHastaIdleri =
-                YetkiliHastalar(veterinerId.Value)
+                YetkiliHastalar(veterinerId)
                     .Select(e => e.EvcilHayvanId);
 
-            var kayitlar = await _context.AsiKayitlari
-                .AsNoTracking()
-                .Include(a => a.EvcilHayvan)
+            return _context.AsiKayitlari
                 .Where(a =>
-                    a.VeterinerId == veterinerId.Value &&
-                    yetkiliHastaIdleri.Contains(a.EvcilHayvanId))
-                .OrderByDescending(a => a.UygulamaTarihi)
-                .ThenByDescending(a => a.AsiKaydiId)
-                .ToListAsync();
-
-            return View(kayitlar);
+                    a.VeterinerId == veterinerId &&
+                    yetkiliHastaIdleri.Contains(a.EvcilHayvanId));
         }
+
+
+        
 
         // Yeni aşı kayıt ekranı
         [HttpGet]
@@ -141,6 +131,177 @@ namespace webproglamlamaproje.Controllers
 
             return View(model);
         }
+
+        // Aşı kayıtlarını filtreleme ve arama
+        [HttpGet]
+        public async Task<IActionResult> Index(
+            string? arama,
+            int? hastaId,
+            DateOnly? baslangic,
+            DateOnly? bitis)
+        {
+            var veterinerId = await AktifVeterinerIdGetir();
+
+            if (!veterinerId.HasValue)
+            {
+                return Forbid();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Geçersiz filtre bilgisi.");
+            }
+
+            if (baslangic.HasValue &&
+                bitis.HasValue &&
+                baslangic.Value > bitis.Value)
+            {
+                TempData["Hata"] =
+                    "Başlangıç tarihi bitiş tarihinden sonra olamaz.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            IQueryable<AsiKaydi> sorgu =
+                KendiAsiKayitlarim(veterinerId.Value)
+                    .AsNoTracking()
+                    .Include(a => a.EvcilHayvan);
+
+            // Filtreleme öncesi genel istatistikler
+            ViewData["ToplamAsi"] =
+                await sorgu.CountAsync();
+
+            ViewData["AsiliHastaSayisi"] =
+                await sorgu
+                    .Select(a => a.EvcilHayvanId)
+                    .Distinct()
+                    .CountAsync();
+
+            // Hasta ve aşı adına göre arama
+            if (!string.IsNullOrWhiteSpace(arama))
+            {
+                arama = arama.Trim();
+
+                sorgu = sorgu.Where(a =>
+                    a.AsiAdi.Contains(arama) ||
+                    a.EvcilHayvan.Ad.Contains(arama) ||
+                    a.EvcilHayvan.Tur.Contains(arama));
+            }
+
+            // Hasta filtreleme
+            if (hastaId.HasValue)
+            {
+                sorgu = sorgu.Where(a =>
+                    a.EvcilHayvanId == hastaId.Value);
+            }
+
+            // Başlangıç tarihi
+            if (baslangic.HasValue)
+            {
+                sorgu = sorgu.Where(a =>
+                    a.UygulamaTarihi >= baslangic.Value);
+            }
+
+            // Bitiş tarihi
+            if (bitis.HasValue)
+            {
+                sorgu = sorgu.Where(a =>
+                    a.UygulamaTarihi <= bitis.Value);
+            }
+
+            // Hasta seçim listesi
+            await HastaListesiOlustur(
+                veterinerId.Value,
+                hastaId);
+
+            ViewData["Arama"] = arama;
+
+            ViewData["Baslangic"] =
+                baslangic?.ToString(
+                    "yyyy-MM-dd",
+                    System.Globalization.CultureInfo.InvariantCulture);
+
+            ViewData["Bitis"] =
+                bitis?.ToString(
+                    "yyyy-MM-dd",
+                    System.Globalization.CultureInfo.InvariantCulture);
+
+            var kayitlar = await sorgu
+                .OrderByDescending(a => a.UygulamaTarihi)
+                .ThenByDescending(a => a.AsiKaydiId)
+                .ToListAsync();
+
+            return View(kayitlar);
+        }
+
+        // Aşı kaydı detaylarını görüntüle
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var veterinerId = await AktifVeterinerIdGetir();
+
+            if (!veterinerId.HasValue)
+            {
+                return Forbid();
+            }
+
+            var kayit = await KendiAsiKayitlarim(
+                    veterinerId.Value)
+                .AsNoTracking()
+                .Include(a => a.EvcilHayvan)
+                .Include(a => a.Veteriner)
+                .FirstOrDefaultAsync(a =>
+                    a.AsiKaydiId == id);
+
+            if (kayit == null)
+            {
+                return NotFound();
+            }
+
+            return View(kayit);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (!id.HasValue || id.Value <= 0)
+            {
+                return BadRequest("Aşı kayıt ID değeri gönderilmedi.");
+            }
+
+            var veterinerId = await AktifVeterinerIdGetir();
+
+            if (!veterinerId.HasValue)
+            {
+                return Forbid();
+            }
+
+            var kayit = await KendiAsiKayitlarim(veterinerId.Value)
+                .AsNoTracking()
+                .Include(a => a.EvcilHayvan)
+                .FirstOrDefaultAsync(a => a.AsiKaydiId == id.Value);
+
+            if (kayit == null)
+            {
+                return NotFound(
+                    "Aşı kaydı bulunamadı veya erişim yetkiniz yok.");
+            }
+
+            var model = new AsiKaydiEditViewModel
+            {
+                AsiAdi = kayit.AsiAdi,
+                UygulamaTarihi = kayit.UygulamaTarihi,
+                SonrakiAsiTarihi = kayit.SonrakiAsiTarihi,
+                Aciklama = kayit.Aciklama
+            };
+
+            ViewData["AsiKaydiId"] = kayit.AsiKaydiId;
+            ViewData["HastaAdi"] = kayit.EvcilHayvan.Ad;
+            ViewData["HastaTuru"] = kayit.EvcilHayvan.Tur;
+
+            return View(model);
+        }
+
 
         // Yeni aşı kaydını oluştur
         [HttpPost]
@@ -244,5 +405,99 @@ namespace webproglamlamaproje.Controllers
 
             return View(model);
         }
+
+        // Aşı kaydı düzenleme ekranı
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id, AsiKaydiEditViewModel model)
+        {
+            var veterinerId = await AktifVeterinerIdGetir();
+
+            if (!veterinerId.HasValue)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable);
+
+                var kayit = await KendiAsiKayitlarim(
+                        veterinerId.Value)
+                    .Include(a => a.EvcilHayvan)
+                    .FirstOrDefaultAsync(a =>
+                        a.AsiKaydiId == id);
+
+                if (kayit == null)
+                {
+                    return NotFound();
+                }
+
+                ViewData["AsiKaydiId"] = kayit.AsiKaydiId;
+
+                ViewData["HastaAdi"] =
+                    kayit.EvcilHayvan.Ad;
+
+                ViewData["HastaTuru"] =
+                    kayit.EvcilHayvan.Tur;
+
+                // Aşı tarihi doğum tarihinden önce olamaz
+                if (model.UygulamaTarihi.HasValue &&
+                    model.UygulamaTarihi.Value <
+                    kayit.EvcilHayvan.DogumTarihi)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.UygulamaTarihi),
+                        "Aşı tarihi hayvanın doğum tarihinden " +
+                        "önce olamaz.");
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    await transaction.RollbackAsync();
+
+                    return View(model);
+                }
+
+                // Yalnızca izin verilen alanları güncelle
+                kayit.AsiAdi = model.AsiAdi.Trim();
+
+                kayit.UygulamaTarihi =
+                    model.UygulamaTarihi!.Value;
+
+                kayit.SonrakiAsiTarihi =
+                    model.SonrakiAsiTarihi;
+
+                kayit.Aciklama =
+                    string.IsNullOrWhiteSpace(model.Aciklama)
+                        ? null
+                        : model.Aciklama.Trim();
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                TempData["Basari"] =
+                    "Aşı kaydı başarıyla güncellendi.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex, "Aşı kaydı güncellenemedi.");
+
+                TempData["Hata"] =
+                    "Aşı kaydı güncellenemedi. Tekrar deneyiniz.";
+
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+
     }
 }

@@ -520,29 +520,40 @@
 
         </div>
 
-        <!-- Aşı Takibi -->
+        
+        <!-- Aşı Takip Sistemi -->
         <div class="col-md-6 col-xl-3">
 
             <div class="module-card">
 
-                <div class="module-icon icon-orange">💉</div>
+                <div class="module-icon icon-orange">
+                    💉
+                </div>
 
-                <h5 class="fw-bold">Aşı Takibi</h5>
+                <h5 class="fw-bold">
+                    Aşı Takibi
+                </h5>
 
                 <p class="module-description">
-                    Aşı kayıtlarını ve yaklaşan
+                    Evcil hayvanlarınızın aşı geçmişini,
+                    veteriner açıklamalarını ve sonraki
                     aşı tarihlerini görüntüleyin.
                 </p>
 
                 <hr />
 
-                <small class="text-muted">
-                    Sonraki modüllerde
-                </small>
+                <a asp-controller="AsiTakip"
+                   asp-action="Index"
+                   class="btn primary-button">
+
+                    Aşı Kayıtlarımı Görüntüle →
+
+                </a>
 
             </div>
 
         </div>
+
 
         <!-- Hesap Güvenliği -->
         <div class="col-md-6 col-xl-3">

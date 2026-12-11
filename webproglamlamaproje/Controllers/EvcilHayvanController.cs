@@ -321,6 +321,25 @@ namespace webproglamlamaproje.Controllers
                     "Kilo 0,001 ile 10000 kg arasında olmalıdır.");
             }
 
+
+            // Mevcut aşı kayıtlarıyla doğum tarihi uyumu
+            if (model.DogumTarihi.HasValue)
+            {
+                bool uyumsuzAsiVar = await _context.AsiKayitlari
+                    .AnyAsync(a =>
+                        a.EvcilHayvanId == hayvan.EvcilHayvanId &&
+                        a.UygulamaTarihi < model.DogumTarihi.Value);
+
+                if (uyumsuzAsiVar)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.DogumTarihi),
+                        "Doğum tarihi mevcut aşı kayıtlarından " +
+                        "sonra olamaz.");
+                }
+            }
+
+
             if (!ModelState.IsValid)
             {
                 return View(model);

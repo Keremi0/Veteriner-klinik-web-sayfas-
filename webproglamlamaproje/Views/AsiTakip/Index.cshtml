@@ -1,5 +1,8 @@
 ﻿@model IEnumerable<webproglamlamaproje.Models.AsiKaydi>
 
+@using webproglamlamaproje.Models
+@using webproglamlamaproje.Services
+
 @{
     ViewData["Title"] = "Aşı Takip Sistemi";
 
@@ -13,6 +16,14 @@
 
     var asiliHayvan =
         (int)(ViewData["AsiliHayvanSayisi"] ?? 0);
+
+    var durumlar =
+        ViewData["AsiDurumlari"]
+            as Dictionary<int, AsiDurum>
+        ?? new Dictionary<int, AsiDurum>();
+
+    var seciliDurum =
+        ViewData["SeciliDurum"] as AsiDurum?;
 }
 
 <style>
@@ -159,6 +170,36 @@
 
                 </div>
 
+
+                <!-- Aşı Durumu -->
+                <div class="col-md-4">
+
+                    <label for="durum" class="form-label">
+                        Aşı Durumu
+                    </label>
+
+                    <select id="durum"
+                            name="durum"
+                            class="form-select">
+
+                        <option value="">
+                            Tüm Durumlar
+                        </option>
+
+                        @foreach (var d in Enum.GetValues<AsiDurum>())
+                        {
+                            <option value="@((int)d)"
+                                    selected="@(seciliDurum == d)">
+
+                                @AsiTakipServisi.DurumAdi(d)
+
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
                 <div class="col-md-3 d-flex
                     align-items-end gap-2">
 
@@ -209,6 +250,7 @@
                             <th>Sonraki Aşı</th>
                             <th>Veteriner</th>
                             <th>İşlemler</th>
+                            <th>Durum</th>
                         </tr>
                     </thead>
 
@@ -270,6 +312,19 @@
                                         Detaylar
 
                                     </a>
+
+                                </td>
+
+                                <!-- Aşı Durum Rozeti -->
+                                <td>
+
+                                    @if (durumlar.TryGetValue(
+                                        item.AsiKaydiId, out var asiDurumu))
+                                    {
+                                        @await Html.PartialAsync(
+                                            "_AsiDurumRozeti",
+                                            asiDurumu)
+                                    }
 
                                 </td>
 

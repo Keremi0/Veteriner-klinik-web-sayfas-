@@ -1,5 +1,6 @@
 ﻿@model webproglamlamaproje.Models.Veteriner
 @using System.Globalization
+@using webproglamlamaproje.ViewModels
 
 @{
     ViewData["Title"] = "Veteriner Paneli";
@@ -41,6 +42,14 @@
 }
 
 <div class="container py-4">
+
+    @if (ViewData["AsiIstatistikleri"]
+    is AsiPanelIstatistikleri asiIstatistikleri)
+    {
+        @await Html.PartialAsync(
+            "_AsiPanelIstatistikleri",
+            asiIstatistikleri)
+    }
 
     <!-- Karşılama alanı -->
     <div class="rounded-4 text-white p-4 mb-4"

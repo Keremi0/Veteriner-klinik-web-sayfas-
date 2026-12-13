@@ -1,0 +1,110 @@
+﻿@model webproglamlamaproje.Models.AsiKaydi
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    var planlar =
+        ViewData["OncekiPlanlar"] as SelectList;
+
+    var controller =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<div class="card border-0 shadow-sm mt-4">
+
+    <div class="card-body p-4">
+
+        <h5 class="fw-bold mb-3">
+            📋 Önceki Aşı Planı
+        </h5>
+
+        @if (TempData["PlanBasari"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["PlanBasari"]
+            </div>
+        }
+
+        @if (TempData["PlanHata"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["PlanHata"]
+            </div>
+        }
+
+        @if (Model.OncekiAsiKaydiId.HasValue)
+        {
+            <div class="alert alert-success mb-0">
+
+                Bu aşı kaydı önceki bir aşı
+                planını tamamlamıştır.
+
+            </div>
+        }
+        else if (planlar != null && planlar.Any())
+        {
+            <p class="text-muted">
+
+                Bu aşı daha önce planlanan bir dozun
+                uygulanması ise ilgili planı seçiniz.
+
+            </p>
+
+            <form asp-controller="@controller"
+                  asp-action="PlanaBagla"
+                  asp-route-id="@Model.AsiKaydiId"
+                  method="post">
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+
+                        <label for="oncekiId"
+                               class="form-label">
+
+                            Önceki Aşı Planı
+
+                        </label>
+
+                        <select id="oncekiId"
+                                name="oncekiId"
+                                asp-items="planlar"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Aşı planı seçiniz
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-4 d-flex
+                        align-items-end">
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+
+                            Planı Tamamla
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+
+                İlişkilendirilebilecek önceki
+                aşı planı bulunmuyor.
+
+            </p>
+        }
+
+    </div>
+
+</div>

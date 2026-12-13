@@ -174,6 +174,13 @@ namespace webproglamlamaproje.Data
                 .HasForeignKey(vh => vh.EvcilHayvanId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Aşı kayıtları arasındaki doz ilişkisi
+            builder.Entity<AsiKaydi>()
+                .HasOne(a => a.OncekiAsiKaydi)
+                .WithOne(a => a.SonrakiDozKaydi)
+                .HasForeignKey<AsiKaydi>(
+                    a => a.OncekiAsiKaydiId)
+                .OnDelete(DeleteBehavior.Restrict);
 
         }
     }

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using webproglamlamaproje.Data;
 using webproglamlamaproje.Models;
+using webproglamlamaproje.Services;
 
 namespace webproglamlamaproje.Controllers
 {
@@ -18,13 +19,16 @@ namespace webproglamlamaproje.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<IdentityUser> _userManager;
+        private readonly AsiTakipServisi _asiTakipServisi;
 
         public AsiTakipController(
             ApplicationDbContext context,
-            UserManager<IdentityUser> userManager)
+            UserManager<IdentityUser> userManager,
+            AsiTakipServisi asiTakipServisi)
         {
             _context = context;
             _userManager = userManager;
+            _asiTakipServisi = asiTakipServisi;
         }
 
         // Giriş yapan hayvan sahibini getir
@@ -70,7 +74,8 @@ namespace webproglamlamaproje.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(
             int? hayvanId,
-            string? arama)
+            string? arama,
+            AsiDurum? durum)
         {
             var hayvanSahibi =
                 await HayvanSahibiniGetir();
@@ -152,10 +157,28 @@ namespace webproglamlamaproje.Controllers
                 hayvanSahibi.Ad + " " +
                 hayvanSahibi.Soyad;
 
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+            // Aşı durumuna göre filtreleme
+            sorgu = _asiTakipServisi.DurumaGoreFiltrele(
+                sorgu,
+                durum,
+                bugun);
+
             var kayitlar = await sorgu
                 .OrderByDescending(a => a.UygulamaTarihi)
                 .ThenByDescending(a => a.AsiKaydiId)
                 .ToListAsync();
+
+            // Aşı durumlarını hesapla
+            ViewData["AsiDurumlari"] =
+                await _asiTakipServisi.DurumlariGetirAsync(
+                    kayitlar,
+                    bugun);
+
+            ViewData["SeciliDurum"] = durum;
+
+
 
             return View(kayitlar);
         }
@@ -182,6 +205,14 @@ namespace webproglamlamaproje.Controllers
                     "Aşı kaydı bulunamadı veya " +
                     "erişim yetkiniz yok.");
             }
+
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+            var durumlar =
+                await _asiTakipServisi.DurumlariGetirAsync(new[] { kayit },bugun);
+
+            ViewData["AsiDurumu"] =
+                durumlar[kayit.AsiKaydiId];
 
             return View(kayit);
         }

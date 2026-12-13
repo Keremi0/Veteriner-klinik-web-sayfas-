@@ -1,4 +1,6 @@
 ﻿@model webproglamlamaproje.Models.HayvanSahibi
+@using webproglamlamaproje.ViewModels
+
 
 @{
     ViewData["Title"] = "Hayvan Sahibi Paneli";
@@ -150,6 +152,14 @@
 </style>
 
 <div class="container member-dashboard py-4">
+
+    @if (ViewData["AsiIstatistikleri"]
+    is AsiPanelIstatistikleri asiIstatistikleri)
+    {
+        @await Html.PartialAsync(
+            "_AsiPanelIstatistikleri",
+            asiIstatistikleri)
+    }
 
     <!-- Karşılama alanı -->
     <div class="dashboard-header mb-4">

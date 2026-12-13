@@ -45,6 +45,16 @@ namespace webproglamlamaproje.Models
         public Veteriner Veteriner { get; set; }
             = null!;
 
+        // Bu aşı kaydının tamamladığı önceki aşı planı
+        public int? OncekiAsiKaydiId { get; set; }
+
+        [ValidateNever]
+        public AsiKaydi? OncekiAsiKaydi { get; set; }
+
+        // Bu kayıtta planlanan dozu tamamlayan aşı kaydı
+        [ValidateNever]
+        public AsiKaydi? SonrakiDozKaydi { get; set; }
+
         // Özel veri doğrulama kuralları
         public IEnumerable<ValidationResult> Validate(
             ValidationContext validationContext)

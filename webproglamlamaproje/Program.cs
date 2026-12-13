@@ -4,6 +4,7 @@ using webproglamlamaproje.Data;
 using webproglamlamaproje.Data.Migrations;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using webproglamlamaproje.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddScoped<AsiTakipServisi>();
 
 var app = builder.Build();
 

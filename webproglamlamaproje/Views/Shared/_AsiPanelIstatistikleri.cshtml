@@ -1,0 +1,177 @@
+﻿@model webproglamlamaproje.ViewModels.AsiPanelIstatistikleri
+@using webproglamlamaproje.Models
+
+@{
+    var mevcutController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var hedefController = mevcutController switch
+    {
+        "Admin" => "AsiYonetim",
+        "Veteriner" => "AsiKaydi",
+        "Member" => "AsiTakip",
+        _ => null
+    };
+}
+
+@if (hedefController != null)
+{
+    <h4 class="fw-bold mb-3 mt-4">
+        💉 Aşı Takip İstatistikleri
+    </h4>
+
+    <div class="row g-3 mb-4">
+
+        <!-- Toplam aşı -->
+        <div class="col-sm-6 col-xl-3">
+
+            <a asp-controller="@hedefController"
+               asp-action="Index"
+               class="text-decoration-none">
+
+                <div class="card border-0 shadow-sm h-100"
+                     style="border-left:5px solid #0f766e !important;">
+
+                    <div class="card-body p-4">
+
+                        <div style="font-size:30px;">💉</div>
+
+                        <small class="text-muted">
+                            Toplam Aşı Kaydı
+                        </small>
+
+                        <h2 class="fw-bold mt-2"
+                            style="color:#0f766e;">
+
+                            @Model.ToplamAsi
+
+                        </h2>
+
+                        <small class="text-success">
+                            Tüm kayıtları görüntüle →
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- Yaklaşan aşılar -->
+        <div class="col-sm-6 col-xl-3">
+
+            <a asp-controller="@hedefController"
+               asp-action="Index"
+               asp-route-durum="@((int)AsiDurum.Yaklasiyor)"
+               class="text-decoration-none">
+
+                <div class="card border-0 shadow-sm h-100"
+                     style="border-left:5px solid #f59e0b !important;">
+
+                    <div class="card-body p-4">
+
+                        <div style="font-size:30px;">📅</div>
+
+                        <small class="text-muted">
+                            Yaklaşan Aşılar
+                        </small>
+
+                        <h2 class="fw-bold mt-2"
+                            style="color:#d97706;">
+
+                            @Model.YaklasanAsi
+
+                        </h2>
+
+                        <small class="text-muted">
+                            Önümüzdeki 7 gün →
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- Bugünkü aşılar -->
+        <div class="col-sm-6 col-xl-3">
+
+            <a asp-controller="@hedefController"
+               asp-action="Index"
+               asp-route-durum="@((int)AsiDurum.Bugun)"
+               class="text-decoration-none">
+
+                <div class="card border-0 shadow-sm h-100"
+                     style="border-left:5px solid #2563eb !important;">
+
+                    <div class="card-body p-4">
+
+                        <div style="font-size:30px;">🔔</div>
+
+                        <small class="text-muted">
+                            Bugünkü Aşılar
+                        </small>
+
+                        <h2 class="fw-bold mt-2"
+                            style="color:#2563eb;">
+
+                            @Model.BugunkuAsi
+
+                        </h2>
+
+                        <small class="text-muted">
+                            Bugün planlananlar →
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- Gecikmiş aşılar -->
+        <div class="col-sm-6 col-xl-3">
+
+            <a asp-controller="@hedefController"
+               asp-action="Index"
+               asp-route-durum="@((int)AsiDurum.Gecikmis)"
+               class="text-decoration-none">
+
+                <div class="card border-0 shadow-sm h-100"
+                     style="border-left:5px solid #dc2626 !important;">
+
+                    <div class="card-body p-4">
+
+                        <div style="font-size:30px;">⚠️</div>
+
+                        <small class="text-muted">
+                            Gecikmiş Aşılar
+                        </small>
+
+                        <h2 class="fw-bold mt-2"
+                            style="color:#dc2626;">
+
+                            @Model.GecikmisAsi
+
+                        </h2>
+
+                        <small class="text-muted">
+                            Tarihi geçmiş planlar →
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+}

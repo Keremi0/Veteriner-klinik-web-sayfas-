@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using webproglamlamaproje.Data;
 using webproglamlamaproje.Models;
 using webproglamlamaproje.ViewModels;
+using webproglamlamaproje.Services;
 
 namespace webproglamlamaproje.Controllers
 {
@@ -21,15 +22,18 @@ namespace webproglamlamaproje.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly ILogger<AsiKaydiController> _logger;
+        private readonly AsiTakipServisi _asiTakipServisi;
 
         public AsiKaydiController(
             ApplicationDbContext context,
             UserManager<IdentityUser> userManager,
-            ILogger<AsiKaydiController> logger)
+            ILogger<AsiKaydiController> logger,
+            AsiTakipServisi asiTakipServisi)
         {
             _context = context;
             _userManager = userManager;
             _logger = logger;
+            _asiTakipServisi = asiTakipServisi;
         }
 
         // Giriş yapan aktif veterinerin ID değerini getir
@@ -138,7 +142,8 @@ namespace webproglamlamaproje.Controllers
             string? arama,
             int? hastaId,
             DateOnly? baslangic,
-            DateOnly? bitis)
+            DateOnly? bitis,
+            AsiDurum? durum)
         {
             var veterinerId = await AktifVeterinerIdGetir();
 
@@ -226,10 +231,26 @@ namespace webproglamlamaproje.Controllers
                     "yyyy-MM-dd",
                     System.Globalization.CultureInfo.InvariantCulture);
 
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+            // Aşı durumuna göre filtreleme
+            sorgu = _asiTakipServisi.DurumaGoreFiltrele(
+                sorgu,
+                durum,
+                bugun);
+
             var kayitlar = await sorgu
                 .OrderByDescending(a => a.UygulamaTarihi)
                 .ThenByDescending(a => a.AsiKaydiId)
                 .ToListAsync();
+
+            // Aşı durumlarını hesapla
+            ViewData["AsiDurumlari"] =
+                await _asiTakipServisi.DurumlariGetirAsync(
+                    kayitlar,
+                    bugun);
+
+            ViewData["SeciliDurum"] = durum;
 
             return View(kayitlar);
         }
@@ -257,6 +278,22 @@ namespace webproglamlamaproje.Controllers
             {
                 return NotFound();
             }
+
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+            var durumlar =
+                await _asiTakipServisi.DurumlariGetirAsync(new[] { kayit },bugun);
+
+            ViewData["AsiDurumu"] =
+                durumlar[kayit.AsiKaydiId];
+
+            var oncekiPlanlar =
+                await _asiTakipServisi.OncekiPlanlariGetirAsync(kayit);
+
+            ViewData["OncekiPlanlar"] = new SelectList(
+                oncekiPlanlar,
+                "Id",
+                "Metin");
 
             return View(kayit);
         }
@@ -455,6 +492,41 @@ namespace webproglamlamaproje.Controllers
                         "önce olamaz.");
                 }
 
+                bool sonrakiDozVar =
+    await _context.AsiKayitlari.AnyAsync(a =>
+        a.OncekiAsiKaydiId == kayit.AsiKaydiId);
+
+                bool oncekiPlanVar =
+                    kayit.OncekiAsiKaydiId.HasValue;
+
+                if (sonrakiDozVar || oncekiPlanVar)
+                {
+                    if (!string.Equals(
+                            model.AsiAdi?.Trim(),
+                            kayit.AsiAdi,
+                            StringComparison.Ordinal))
+                    {
+                        ModelState.AddModelError(
+                            nameof(model.AsiAdi),
+                            "İlişkilendirilmiş aşının adı değiştirilemez.");
+                    }
+
+                    if (model.UygulamaTarihi != kayit.UygulamaTarihi)
+                    {
+                        ModelState.AddModelError(
+                            nameof(model.UygulamaTarihi),
+                            "İlişkilendirilmiş aşının uygulama tarihi değiştirilemez.");
+                    }
+                }
+
+                if (sonrakiDozVar &&
+                    model.SonrakiAsiTarihi != kayit.SonrakiAsiTarihi)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.SonrakiAsiTarihi),
+                        "Tamamlanmış aşı planının tarihi değiştirilemez.");
+                }
+
                 if (!ModelState.IsValid)
                 {
                     await transaction.RollbackAsync();
@@ -498,6 +570,50 @@ namespace webproglamlamaproje.Controllers
             }
         }
 
+        // Aşı kaydını bir önceki aşı planına bağla
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> PlanaBagla(
+           int id, int oncekiId)
+        {
+            if (!ModelState.IsValid ||
+                id <= 0 || oncekiId <= 0)
+            {
+                return BadRequest();
+            }
+
+            var veterinerId =
+                await AktifVeterinerIdGetir();
+
+            if (!veterinerId.HasValue)
+            {
+                return Forbid();
+            }
+
+            var sonuc = await _asiTakipServisi
+                .PlanaBaglaAsync(
+                    KendiAsiKayitlarim(veterinerId.Value),
+                    id,
+                    oncekiId);
+
+            if (!sonuc.Bulundu)
+            {
+                return NotFound();
+            }
+
+            if (sonuc.Hata != null)
+            {
+                TempData["PlanHata"] = sonuc.Hata;
+            }
+            else
+            {
+                TempData["PlanBasari"] =
+                    "Önceki aşı planı tamamlandı.";
+            }
+
+            return RedirectToAction(
+                nameof(Details), new { id });
+        }
 
     }
 }

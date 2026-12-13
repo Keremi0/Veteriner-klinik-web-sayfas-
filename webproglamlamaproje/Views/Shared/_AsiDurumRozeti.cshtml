@@ -1,0 +1,30 @@
+﻿@model webproglamlamaproje.Models.AsiDurum
+
+@using webproglamlamaproje.Models
+@using webproglamlamaproje.Services
+
+@{
+    var renk = Model switch
+    {
+        AsiDurum.Guncel => "bg-success",
+
+        AsiDurum.Yaklasiyor =>
+            "bg-warning text-dark",
+
+        AsiDurum.Bugun => "bg-primary",
+
+        AsiDurum.Gecikmis => "bg-danger",
+
+        AsiDurum.Tamamlandi => "bg-success",
+
+        AsiDurum.Planlanmamis => "bg-secondary",
+
+        _ => "bg-secondary"
+    };
+}
+
+<span class="badge rounded-pill @renk px-3 py-2">
+
+    @AsiTakipServisi.DurumAdi(Model)
+
+</span>

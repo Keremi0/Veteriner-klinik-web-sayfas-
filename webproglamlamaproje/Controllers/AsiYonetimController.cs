@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using webproglamlamaproje.Data;
 using webproglamlamaproje.Models;
+using webproglamlamaproje.Services;
 
 namespace webproglamlamaproje.Controllers
 {
@@ -19,13 +20,16 @@ namespace webproglamlamaproje.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly ILogger<AsiYonetimController> _logger;
+        private readonly AsiTakipServisi _asiTakipServisi;
 
         public AsiYonetimController(
             ApplicationDbContext context,
-            ILogger<AsiYonetimController> logger)
+            ILogger<AsiYonetimController> logger,
+            AsiTakipServisi asiTakipServisi)
         {
             _context = context;
             _logger = logger;
+            _asiTakipServisi = asiTakipServisi;
         }
 
         // İlişkili aşı bilgilerini getir
@@ -46,7 +50,8 @@ namespace webproglamlamaproje.Controllers
             int? hayvanSahibiId,
             int? veterinerId,
             DateOnly? baslangic,
-            DateOnly? bitis)
+            DateOnly? bitis,
+            AsiDurum? durum)
         {
             if (!ModelState.IsValid)
             {
@@ -149,10 +154,26 @@ namespace webproglamlamaproje.Controllers
                     "yyyy-MM-dd",
                     CultureInfo.InvariantCulture);
 
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+            // Aşı durumuna göre filtreleme
+            sorgu = _asiTakipServisi.DurumaGoreFiltrele(
+                sorgu,
+                durum,
+                bugun);
+
             var kayitlar = await sorgu
                 .OrderByDescending(a => a.UygulamaTarihi)
                 .ThenByDescending(a => a.AsiKaydiId)
                 .ToListAsync();
+
+            // Aşı durumlarını hesapla
+            ViewData["AsiDurumlari"] =
+                await _asiTakipServisi.DurumlariGetirAsync(
+                    kayitlar,
+                    bugun);
+
+            ViewData["SeciliDurum"] = durum;
 
             return View(kayitlar);
         }
@@ -232,6 +253,22 @@ namespace webproglamlamaproje.Controllers
                 return NotFound();
             }
 
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+            var durumlar =
+                await _asiTakipServisi.DurumlariGetirAsync(new[] { kayit },bugun);
+
+            ViewData["AsiDurumu"] =
+                durumlar[kayit.AsiKaydiId];
+
+            var oncekiPlanlar =
+                await _asiTakipServisi.OncekiPlanlariGetirAsync(kayit);
+
+            ViewData["OncekiPlanlar"] = new SelectList(
+                oncekiPlanlar,
+                "Id",
+                "Metin");
+
             return View(kayit);
         }
 
@@ -280,6 +317,20 @@ namespace webproglamlamaproje.Controllers
                 return NotFound();
             }
 
+            bool sonrakiDozVar =
+              await _context.AsiKayitlari.AnyAsync(a =>
+                  a.OncekiAsiKaydiId == id);
+
+            if (sonrakiDozVar)
+            {
+                TempData["Hata"] =
+                    "Bu aşı kaydına bağlı bir sonraki doz bulunduğundan " +
+                    "kayıt silinemez.";
+
+                return RedirectToAction(
+                    nameof(Delete), new { id });
+            }
+
             try
             {
                 _context.AsiKayitlari.Remove(kayit);
@@ -304,6 +355,43 @@ namespace webproglamlamaproje.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // Aşı kaydını önceki plana bağla
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> PlanaBagla(
+           int id, int oncekiId)
+        {
+            if (!ModelState.IsValid ||
+                id <= 0 || oncekiId <= 0)
+            {
+                return BadRequest();
+            }
+
+            var sonuc = await _asiTakipServisi
+                .PlanaBaglaAsync(
+                    _context.AsiKayitlari,
+                    id,
+                    oncekiId);
+
+            if (!sonuc.Bulundu)
+            {
+                return NotFound();
+            }
+
+            if (sonuc.Hata != null)
+            {
+                TempData["PlanHata"] = sonuc.Hata;
+            }
+            else
+            {
+                TempData["PlanBasari"] =
+                    "Önceki aşı planı tamamlandı.";
+            }
+
+            return RedirectToAction(
+                nameof(Details), new { id });
         }
     }
 }

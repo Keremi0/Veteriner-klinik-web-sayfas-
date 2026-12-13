@@ -1,5 +1,7 @@
 ﻿@model webproglamlamaproje.Models.AsiKaydi
 
+@using webproglamlamaproje.Models
+
 @{
     ViewData["Title"] = "Aşı Detayları";
 }
@@ -158,6 +160,25 @@
                                 </h6>
 
                             </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="border rounded-3 p-3 mb-3">
+
+                        <small class="text-muted">
+                            Aşı Durumu
+                        </small>
+
+                        <div class="mt-2">
+
+                            @if (ViewData["AsiDurumu"] is AsiDurum durum)
+                            {
+                                @await Html.PartialAsync(
+                                    "_AsiDurumRozeti",
+                                    durum)
+                            }
 
                         </div>
 

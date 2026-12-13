@@ -1,4 +1,6 @@
-﻿@{
+﻿@using webproglamlamaproje.ViewModels
+
+@{
     ViewData["Title"] = "Admin Paneli";
 }
 
@@ -164,6 +166,14 @@
 </style>
 
 <div class="container admin-dashboard py-4">
+
+    @if (ViewData["AsiIstatistikleri"]
+    is AsiPanelIstatistikleri asiIstatistikleri)
+    {
+        @await Html.PartialAsync(
+            "_AsiPanelIstatistikleri",
+            asiIstatistikleri)
+    }
 
     <!-- KARŞILAMA ALANI -->
     <div class="dashboard-header">
@@ -498,6 +508,8 @@
         Veteriner Kliniği Yönetim Sistemi
         &bull; Yönetici Paneli
     </div>
+
+
 
 </div>
 

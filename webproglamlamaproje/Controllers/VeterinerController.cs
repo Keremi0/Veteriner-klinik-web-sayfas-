@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using webproglamlamaproje.Data;
+using webproglamlamaproje.Services;
 
 namespace webproglamlamaproje.Controllers
 {
@@ -22,7 +23,9 @@ namespace webproglamlamaproje.Controllers
         }
 
         // Veterinerin kişisel paneli
-        public async Task<IActionResult> Index()
+        [HttpGet]
+        public async Task<IActionResult> Index(
+            [FromServices] AsiTakipServisi asiTakipServisi)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -46,6 +49,13 @@ namespace webproglamlamaproje.Controllers
             {
                 return Forbid();
             }
+
+            // Veterinerin aşı istatistikleri
+            ViewData["AsiIstatistikleri"] =
+                await asiTakipServisi
+                    .PanelIstatistikleriGetirAsync(
+                        User,
+                        "Veteriner");
 
             return View(veteriner);
         }

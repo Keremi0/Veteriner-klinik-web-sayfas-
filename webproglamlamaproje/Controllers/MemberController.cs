@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using webproglamlamaproje.Data;
 using webproglamlamaproje.Models;
+using webproglamlamaproje.Services;
 using webproglamlamaproje.ViewModels;
 
 namespace webproglamlamaproje.Controllers
@@ -37,7 +38,8 @@ namespace webproglamlamaproje.Controllers
         // Hayvan sahibi kişisel paneli
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+           [FromServices] AsiTakipServisi asiTakipServisi)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -56,15 +58,15 @@ namespace webproglamlamaproje.Controllers
                 return RedirectToAction(nameof(ProfilOlustur));
             }
 
-            // Yalnızca giriş yapan üyeye ait hayvan türleri
+            // Evcil hayvan istatistikleri
             var hayvanTurleri = await _context.EvcilHayvanlar
                 .AsNoTracking()
                 .Where(e =>
-                    e.HayvanSahibiId == hayvanSahibi.HayvanSahibiId)
+                    e.HayvanSahibiId ==
+                    hayvanSahibi.HayvanSahibiId)
                 .Select(e => e.Tur)
                 .ToListAsync();
 
-            // Dinamik istatistikler
             ViewData["ToplamHayvan"] = hayvanTurleri.Count;
 
             ViewData["KediSayisi"] = hayvanTurleri.Count(t =>
@@ -78,6 +80,14 @@ namespace webproglamlamaproje.Controllers
                     t.Trim(),
                     "Köpek",
                     StringComparison.OrdinalIgnoreCase));
+
+            // Yeni aşı istatistikleri
+            ViewData["AsiIstatistikleri"] =
+                await asiTakipServisi
+                    .PanelIstatistikleriGetirAsync(
+                        User,
+                        "Member");
+
 
             return View(hayvanSahibi);
         }

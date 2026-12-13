@@ -247,6 +247,9 @@ namespace webproglamlamaproje.Data.Migrations
                     b.Property<DateTime>("KayitTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("OncekiAsiKaydiId")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly?>("SonrakiAsiTarihi")
                         .HasColumnType("date");
 
@@ -257,6 +260,10 @@ namespace webproglamlamaproje.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("AsiKaydiId");
+
+                    b.HasIndex("OncekiAsiKaydiId")
+                        .IsUnique()
+                        .HasFilter("[OncekiAsiKaydiId] IS NOT NULL");
 
                     b.HasIndex("SonrakiAsiTarihi");
 
@@ -625,6 +632,11 @@ namespace webproglamlamaproje.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("webproglamlamaproje.Models.AsiKaydi", "OncekiAsiKaydi")
+                        .WithOne("SonrakiDozKaydi")
+                        .HasForeignKey("webproglamlamaproje.Models.AsiKaydi", "OncekiAsiKaydiId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("webproglamlamaproje.Models.Veteriner", "Veteriner")
                         .WithMany("AsiKayitlari")
                         .HasForeignKey("VeterinerId")
@@ -632,6 +644,8 @@ namespace webproglamlamaproje.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("EvcilHayvan");
+
+                    b.Navigation("OncekiAsiKaydi");
 
                     b.Navigation("Veteriner");
                 });
@@ -746,6 +760,11 @@ namespace webproglamlamaproje.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("webproglamlamaproje.Models.AsiKaydi", b =>
+                {
+                    b.Navigation("SonrakiDozKaydi");
                 });
 
             modelBuilder.Entity("webproglamlamaproje.Models.EvcilHayvan", b =>

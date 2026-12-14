@@ -1,0 +1,324 @@
+﻿@model webproglamlamaproje.ViewModels.RandevuCreateViewModel
+@using webproglamlamaproje.Services
+
+@{
+    ViewData["Title"] = "Randevu Oluştur";
+
+    var bugun = RandevuServisi.Simdi();
+
+    var minimumTarih = bugun.ToString("yyyy-MM-dd");
+
+    var maksimumTarih = bugun.AddDays(
+        RandevuServisi.MaksimumRandevuGun)
+        .ToString("yyyy-MM-dd");
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>ÜYE PANELİ / RANDEVU SİSTEMİ</small>
+
+        <h2 class="fw-bold mt-3">
+            📅 Randevu Oluştur
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            Evcil hayvanınız için uygun veterineri
+            ve randevu saatini seçin.
+        </p>
+
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Basari"]
+        </div>
+    }
+
+    <form asp-controller="Randevu"
+          asp-action="Create"
+          method="post"
+          id="randevuForm"
+          data-hizmet-url="@Url.Action("Hizmetler", "Randevu")"
+          data-veteriner-url="@Url.Action("Veterinerler", "Randevu")"
+          data-saat-url="@Url.Action("UygunSaatler", "Randevu")"
+          data-secili-hizmet="@Model.HizmetId"
+          data-secili-veteriner="@Model.VeterinerId"
+          data-secili-saat="@(Model.Saat?.ToString("HH:mm"))">
+
+        <div class="row g-4">
+
+            <!-- Randevu formu -->
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-4">
+                            Randevu Bilgileri
+                        </h5>
+
+                        <div asp-validation-summary="All"
+                             class="text-danger"></div>
+
+                        <div class="row g-3">
+
+                            <!-- Evcil hayvan -->
+                            <div class="col-md-6">
+
+                                <label asp-for="EvcilHayvanId"
+                                       class="form-label">
+                                </label>
+
+                                <select asp-for="EvcilHayvanId"
+                                        asp-items="ViewBag.Hayvanlar"
+                                        class="form-select">
+
+                                    <option value="">
+                                        Hayvan seçiniz
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="EvcilHayvanId"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <!-- Klinik -->
+                            <div class="col-md-6">
+
+                                <label asp-for="KlinikId"
+                                       class="form-label">
+                                </label>
+
+                                <select asp-for="KlinikId"
+                                        asp-items="ViewBag.Klinikler"
+                                        class="form-select">
+
+                                    <option value="">
+                                        Klinik seçiniz
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="KlinikId"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <!-- Hizmet -->
+                            <div class="col-md-6">
+
+                                <label asp-for="HizmetId"
+                                       class="form-label">
+                                </label>
+
+                                <select asp-for="HizmetId"
+                                        class="form-select"
+                                        disabled>
+
+                                    <option value="">
+                                        Önce klinik seçiniz
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="HizmetId"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <!-- Veteriner -->
+                            <div class="col-md-6">
+
+                                <label asp-for="VeterinerId"
+                                       class="form-label">
+                                </label>
+
+                                <select asp-for="VeterinerId"
+                                        class="form-select"
+                                        disabled>
+
+                                    <option value="">
+                                        Önce hizmet seçiniz
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="VeterinerId"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <!-- Tarih -->
+                            <div class="col-md-6">
+
+                                <label asp-for="Tarih"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="Tarih"
+                                       type="date"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       min="@minimumTarih"
+                                       max="@maksimumTarih"
+                                       class="form-control" />
+
+                                <span asp-validation-for="Tarih"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <!-- Saat -->
+                            <div class="col-md-6">
+
+                                <label asp-for="Saat"
+                                       class="form-label">
+                                </label>
+
+                                <select asp-for="Saat"
+                                        class="form-select"
+                                        disabled>
+
+                                    <option value="">
+                                        Uygun saat seçiniz
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="Saat"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <div id="saatMesaji"
+                                     class="alert alert-info"
+                                     role="status">
+
+                                    Randevu bilgilerini seçiniz.
+
+                                </div>
+
+                            </div>
+
+                            <!-- Açıklama -->
+                            <div class="col-12">
+
+                                <label asp-for="Aciklama"
+                                       class="form-label">
+                                </label>
+
+                                <textarea asp-for="Aciklama"
+                                          class="form-control"
+                                          rows="4"
+                                          placeholder="Randevu nedeninizi yazabilirsiniz...">
+                                </textarea>
+
+                                <span asp-validation-for="Aciklama"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Randevu özeti -->
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-4">
+                            Randevu Özeti
+                        </h5>
+
+                        <small class="text-muted">
+                            Seçilen Hizmet
+                        </small>
+
+                        <h6 id="ozetHizmet"
+                            class="fw-bold mt-2">
+                            Seçilmedi
+                        </h6>
+
+                        <hr />
+
+                        <small class="text-muted">
+                            Hizmet Süresi
+                        </small>
+
+                        <h5 id="ozetSure"
+                            class="fw-bold mt-2">
+                            —
+                        </h5>
+
+                        <hr />
+
+                        <small class="text-muted">
+                            Hizmet Ücreti
+                        </small>
+
+                        <h3 id="ozetUcret"
+                            class="fw-bold mt-2"
+                            style="color:#0f766e;">
+                            —
+                        </h3>
+
+                        <hr />
+
+                        <div class="alert alert-warning">
+
+                            Randevunuz oluşturulduktan sonra
+                            veteriner veya yönetici onayı
+                            beklenecektir.
+
+                        </div>
+
+                        <button type="submit"
+                                id="randevuButonu"
+                                class="btn btn-success w-100"
+                                disabled>
+
+                            Randevu Oluştur
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <a asp-controller="Member"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Üye Paneline Dön
+
+    </a>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/randevu.js"
+            asp-append-version="true"></script>
+}

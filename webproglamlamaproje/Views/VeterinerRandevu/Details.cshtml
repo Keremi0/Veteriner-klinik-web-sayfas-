@@ -1,0 +1,304 @@
+﻿@model webproglamlamaproje.Models.Randevu
+@using webproglamlamaproje.Models
+@using webproglamlamaproje.Services
+
+@{
+    ViewData["Title"] = "Randevu Detayları";
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>VETERİNER PANELİ / RANDEVU DETAYLARI</small>
+
+        <h2 class="fw-bold mt-3">
+            📅 @Model.HizmetAdi
+        </h2>
+
+        <p class="mb-0">
+            Randevu No: #@Model.RandevuId
+        </p>
+
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Basari"]
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Hata"]
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+
+        <!-- Hasta bilgileri -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body text-center p-4">
+
+                    <div style="font-size:65px;">
+                        🐾
+                    </div>
+
+                    <h4 class="fw-bold mt-3">
+                        @Model.EvcilHayvan.Ad
+                    </h4>
+
+                    <p class="text-muted">
+                        @Model.EvcilHayvan.Tur ·
+                        @Model.EvcilHayvan.Irk
+                    </p>
+
+                    @await Html.PartialAsync(
+                        "_RandevuDurumRozeti",
+                        Model.Durum)
+
+                    <hr />
+
+                    <p>
+                        <strong>Hayvan Sahibi</strong>
+
+                        <br />
+
+                        @Model.EvcilHayvan.HayvanSahibi.Ad
+                        @Model.EvcilHayvan.HayvanSahibi.Soyad
+                    </p>
+
+                    <p>
+                        <strong>Doğum Tarihi</strong>
+
+                        <br />
+
+                        @Model.EvcilHayvan.DogumTarihi.ToString("dd.MM.yyyy")
+                    </p>
+
+                    <p>
+                        <strong>Kilo</strong>
+
+                        <br />
+
+                        @Model.EvcilHayvan.Kilo kg
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Randevu bilgileri -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Randevu Bilgileri
+                    </h5>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-5">Klinik</dt>
+                        <dd class="col-sm-7">
+                            @Model.Klinik.KlinikAdi
+                        </dd>
+
+                        <dt class="col-sm-5">Hizmet</dt>
+                        <dd class="col-sm-7">
+                            @Model.HizmetAdi
+                        </dd>
+
+                        <dt class="col-sm-5">Randevu Tarihi</dt>
+                        <dd class="col-sm-7">
+                            @Model.BaslangicTarihi.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-5">Başlangıç</dt>
+                        <dd class="col-sm-7">
+                            @Model.BaslangicTarihi.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-5">Bitiş</dt>
+                        <dd class="col-sm-7">
+                            @Model.BitisTarihi.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-5">Hizmet Süresi</dt>
+                        <dd class="col-sm-7">
+                            @Model.SureDakika dakika
+                        </dd>
+
+                        <dt class="col-sm-5">Ücret</dt>
+                        <dd class="col-sm-7 fw-bold text-success">
+                            @Model.Ucret.ToString("N2") ₺
+                        </dd>
+
+                    </dl>
+
+                    <hr />
+
+                    <h6 class="fw-bold">
+                        Hayvan Sahibinin Açıklaması
+                    </h6>
+
+                    <div class="text-break"
+                         style="white-space:pre-wrap;">
+                        @(Model.Aciklama ?? "Açıklama bulunmuyor.")
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.IslemNedeni))
+    {
+        <div class="alert alert-secondary">
+
+            <strong>İşlem Nedeni:</strong>
+
+            <p class="mb-0 text-break">
+                @Model.IslemNedeni
+            </p>
+
+        </div>
+    }
+
+    <!-- Randevu yönetim işlemleri -->
+    @if (RandevuServisi.OnaylanabilirMi(Model) ||
+         RandevuServisi.ReddedilebilirMi(Model) ||
+         RandevuServisi.YonetimIptalEdebilirMi(Model))
+    {
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-4">
+                    Randevu İşlemleri
+                </h5>
+
+                <form asp-controller="VeterinerRandevu"
+                      asp-action="KararVer"
+                      asp-route-id="@Model.RandevuId"
+                      method="post">
+
+                    <input type="hidden"
+                           name="rowVersion"
+                           value="@Convert.ToBase64String(Model.RowVersion)" />
+
+                    <div class="mb-3">
+
+                        <label for="neden"
+                               class="form-label">
+
+                            Ret veya İptal Nedeni
+
+                        </label>
+
+                        <textarea id="neden"
+                                  name="neden"
+                                  rows="4"
+                                  maxlength="500"
+                                  class="form-control"
+                                  placeholder="Reddetme veya iptal nedenini yazınız..."></textarea>
+
+                        <small class="text-muted">
+                            Onaylama işleminde açıklama zorunlu değildir.
+                            Ret ve iptal işlemlerinde neden belirtilmelidir.
+                        </small>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        @if (RandevuServisi.OnaylanabilirMi(Model))
+                        {
+                            <button type="submit"
+                                    name="yeniDurum"
+                                    value="1"
+                                    class="btn btn-success"
+                                    onclick="return confirm('Randevuyu onaylıyor musunuz?');">
+
+                                Randevuyu Onayla
+
+                            </button>
+                        }
+
+                        @if (RandevuServisi.ReddedilebilirMi(Model))
+                        {
+                            <button type="submit"
+                                    name="yeniDurum"
+                                    value="2"
+                                    class="btn btn-danger"
+                                    onclick="return confirm('Randevuyu reddetmek istiyor musunuz?');">
+
+                                Randevuyu Reddet
+
+                            </button>
+                        }
+
+                        @if (RandevuServisi.YonetimIptalEdebilirMi(Model))
+                        {
+                            <button type="submit"
+                                    name="yeniDurum"
+                                    value="3"
+                                    class="btn btn-outline-danger"
+                                    onclick="return confirm('Randevuyu iptal etmek istiyor musunuz?');">
+
+                                Randevuyu İptal Et
+
+                            </button>
+                        }
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    }
+
+    @if (Model.Durum == RandevuDurum.Tamamlandi)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold text-success">
+                    Muayene Notu
+                </h5>
+
+                <div class="text-break"
+                     style="white-space:pre-wrap;">
+                    @(Model.MuayeneNotu ?? "Muayene notu bulunmuyor.")
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <a asp-controller="VeterinerRandevu"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        ← Randevu Listesine Dön
+
+    </a>
+
+</div>

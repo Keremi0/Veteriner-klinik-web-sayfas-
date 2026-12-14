@@ -57,15 +57,11 @@ namespace webproglamlamaproje.Controllers
 
         // Veterinerin yetkili olduğu hastalar
         private IQueryable<EvcilHayvan> YetkiliHastalar(
-            int veterinerId)
+       int veterinerId)
         {
-            return _context.EvcilHayvanlar
-                .AsNoTracking()
-                .Where(e => _context.VeterinerHastalari
-                    .Any(vh =>
-                        vh.EvcilHayvanId == e.EvcilHayvanId &&
-                        vh.VeterinerId == veterinerId &&
-                        vh.Veteriner.AktifMi));
+            return HastaYetkiServisi.YetkiliHastalar(
+                _context,
+                veterinerId);
         }
 
         // Hasta seçim listesini hazırla

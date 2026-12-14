@@ -363,53 +363,99 @@
     </div>
 
     
-    <div class="col-md-6 col-lg-4">
 
-        <div class="card border-0 shadow-sm h-100">
+        <div class="col-md-6 col-lg-4">
 
-            <div class="card-body p-4 d-flex flex-column">
+            <div class="card border-0 shadow-sm h-100">
 
-                <div class="rounded-3 d-inline-flex
-                    align-items-center justify-content-center mb-3"
-                     style="width:55px;height:55px;
-                    background:#ccfbf1;
-                    font-size:27px;">
+                <div class="card-body p-4 d-flex flex-column">
 
-                    💉
+                    <div class="rounded-3 d-inline-flex
+                        align-items-center justify-content-center mb-3"
+                         style="width:55px;height:55px;
+                        background:#ccfbf1;
+                        font-size:27px;">
+
+                        💉
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Aşı Yönetimi
+                    </h5>
+
+                    <p class="text-muted flex-grow-1">
+                        Hastalarınızın aşı kayıtlarını oluşturun
+                        ve aşı geçmişlerini yönetin.
+                    </p>
+
+                    <a asp-controller="AsiKaydi"
+                       asp-action="Index"
+                       class="btn btn-success mb-2"
+                       style="background:#0f766e;border-color:#0f766e;">
+
+                        Aşı Kayıtlarımı Görüntüle
+
+                    </a>
+
+                    <a asp-controller="AsiKaydi"
+                       asp-action="Create"
+                       class="btn btn-outline-success">
+
+                        + Yeni Aşı Kaydı
+
+                    </a>
 
                 </div>
-
-                <h5 class="fw-bold">
-                    Aşı Yönetimi
-                </h5>
-
-                <p class="text-muted flex-grow-1">
-                    Hastalarınızın aşı kayıtlarını oluşturun
-                    ve aşı geçmişlerini yönetin.
-                </p>
-
-                <a asp-controller="AsiKaydi"
-                   asp-action="Index"
-                   class="btn btn-success mb-2"
-                   style="background:#0f766e;border-color:#0f766e;">
-
-                    Aşı Kayıtlarımı Görüntüle
-
-                </a>
-
-                <a asp-controller="AsiKaydi"
-                   asp-action="Create"
-                   class="btn btn-outline-success">
-
-                    + Yeni Aşı Kaydı
-
-                </a>
 
             </div>
 
         </div>
 
-    </div>
+        <!-- Veteriner Randevu Yönetimi -->
+        <div class="col-md-6 col-xl-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="rounded-3 d-flex
+                        align-items-center
+                        justify-content-center"
+                         style="width:55px;height:55px;
+                        background:#ccfbf1;font-size:30px;">
+
+                        📅
+
+                    </div>
+
+                    <h5 class="fw-bold mt-3">
+                        Randevu Yönetimi
+                    </h5>
+
+                    <p class="text-muted">
+
+                        Hastalarınızın randevularını görüntüleyin,
+                        onaylayın, reddedin ve yönetin.
+
+                    </p>
+
+                    <a asp-controller="VeterinerRandevu"
+                       asp-action="Index"
+                       class="btn btn-success">
+
+                        Randevuları Yönet →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    
+    
 
 
     <!-- Gelecek modüller -->
@@ -417,19 +463,7 @@
 
     <div class="row g-3">
 
-        <div class="col-md-6">
-            <div class="card bg-light h-100">
-                <div class="card-body p-4">
-                    <h5>📅 Randevularım</h5>
-                    <p class="text-muted">
-                        Randevularınızı görüntüleyin ve yönetin.
-                    </p>
-                    <span class="badge bg-secondary">
-                        Yakında
-                    </span>
-                </div>
-            </div>
-        </div>
+        
 
         <div class="col-md-6">
             <div class="card bg-light h-100">

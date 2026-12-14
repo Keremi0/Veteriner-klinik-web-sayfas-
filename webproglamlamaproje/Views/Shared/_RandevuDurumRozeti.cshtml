@@ -1,0 +1,28 @@
+﻿@model webproglamlamaproje.Models.RandevuDurum
+@using webproglamlamaproje.Models
+
+@{
+    var (metin, renk) = Model switch
+    {
+        RandevuDurum.Bekliyor =>
+            ("Bekliyor", "bg-warning text-dark"),
+
+        RandevuDurum.Onaylandi =>
+            ("Onaylandı", "bg-primary"),
+
+        RandevuDurum.Reddedildi =>
+            ("Reddedildi", "bg-danger"),
+
+        RandevuDurum.IptalEdildi =>
+            ("İptal Edildi", "bg-secondary"),
+
+        RandevuDurum.Tamamlandi =>
+            ("Tamamlandı", "bg-success"),
+
+        _ => ("Bilinmiyor", "bg-secondary")
+    };
+}
+
+<span class="badge rounded-pill @renk px-3 py-2">
+    @metin
+</span>

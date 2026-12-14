@@ -506,30 +506,49 @@
 
 
 
-        <!-- Randevu Yönetimi -->
+        <!-- Randevu Sistemi -->
         <div class="col-md-6 col-xl-3">
 
             <div class="module-card">
 
-                <div class="module-icon icon-blue">📅</div>
+                <div class="module-icon icon-green">
+                    📅
+                </div>
 
-                <h5 class="fw-bold">Randevularım</h5>
+                <h5 class="fw-bold">
+                    Randevularım
+                </h5>
 
                 <p class="module-description">
-                    Veteriner randevusu oluşturun
-                    ve randevu geçmişinizi takip edin.
+                    Randevu oluşturun, mevcut randevularınızı
+                    görüntüleyin ve yönetin.
                 </p>
 
                 <hr />
 
-                <small class="text-muted">
-                    Sonraki modüllerde
-                </small>
+                <div class="d-grid gap-2">
+
+                    <a asp-controller="Randevu"
+                       asp-action="Index"
+                       class="btn btn-success">
+
+                        Randevularımı Görüntüle →
+
+                    </a>
+
+                    <a asp-controller="Randevu"
+                       asp-action="Create"
+                       class="btn btn-outline-success">
+
+                        + Yeni Randevu
+
+                    </a>
+
+                </div>
 
             </div>
 
         </div>
-
         
         <!-- Aşı Takip Sistemi -->
         <div class="col-md-6 col-xl-3">

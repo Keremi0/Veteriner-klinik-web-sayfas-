@@ -458,6 +458,104 @@ namespace webproglamlamaproje.Data.Migrations
                     b.ToTable("KlinikCalismaSaatleri");
                 });
 
+            modelBuilder.Entity("webproglamlamaproje.Models.Randevu", b =>
+                {
+                    b.Property<int>("RandevuId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RandevuId"));
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("BaslangicTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("BitisTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DurumDegisiklikTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HizmetAdi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IslemNedeni")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("KayitTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MuayeneNotu")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SureDakika")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("TamamlanmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Ucret")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("RandevuId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.HasIndex("KlinikId");
+
+                    b.HasIndex("Durum", "BaslangicTarihi");
+
+                    b.HasIndex("EvcilHayvanId", "BaslangicTarihi", "BitisTarihi");
+
+                    b.HasIndex("VeterinerId", "BaslangicTarihi", "BitisTarihi");
+
+                    b.ToTable("Randevular", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Randevu_Durum", "[Durum] IN (0, 1, 2, 3, 4)");
+
+                            t.HasCheckConstraint("CK_Randevu_MuayeneNotu", "[MuayeneNotu] IS NULL OR [Durum] = 4");
+
+                            t.HasCheckConstraint("CK_Randevu_Sure", "[SureDakika] BETWEEN 1 AND 1440");
+
+                            t.HasCheckConstraint("CK_Randevu_SureUyumu", "DATEADD(MINUTE, [SureDakika], [BaslangicTarihi]) = [BitisTarihi]");
+
+                            t.HasCheckConstraint("CK_Randevu_Tamamlanma", "([Durum] = 4 AND [TamamlanmaTarihi] IS NOT NULL) OR ([Durum] <> 4 AND [TamamlanmaTarihi] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Randevu_Tarih", "[BitisTarihi] > [BaslangicTarihi]");
+
+                            t.HasCheckConstraint("CK_Randevu_Ucret", "[Ucret] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("webproglamlamaproje.Models.Veteriner", b =>
                 {
                     b.Property<int>("VeterinerId")
@@ -692,6 +790,41 @@ namespace webproglamlamaproje.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("webproglamlamaproje.Models.Randevu", b =>
+                {
+                    b.HasOne("webproglamlamaproje.Models.EvcilHayvan", "EvcilHayvan")
+                        .WithMany()
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("webproglamlamaproje.Models.Hizmet", "Hizmet")
+                        .WithMany()
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("webproglamlamaproje.Models.Klinik", "Klinik")
+                        .WithMany()
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("webproglamlamaproje.Models.Veteriner", "Veteriner")
+                        .WithMany()
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+
+                    b.Navigation("Hizmet");
+
+                    b.Navigation("Klinik");
+
+                    b.Navigation("Veteriner");
                 });
 
             modelBuilder.Entity("webproglamlamaproje.Models.Veteriner", b =>

@@ -36,6 +36,8 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<AsiTakipServisi>();
 
+builder.Services.AddScoped<RandevuServisi>();
+
 var app = builder.Build();
 
 

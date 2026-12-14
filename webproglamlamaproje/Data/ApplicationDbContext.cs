@@ -27,6 +27,8 @@ namespace webproglamlamaproje.Data
 
         public DbSet<VeterinerHasta> VeterinerHastalari { get; set; }
 
+        public DbSet<Randevu> Randevular { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -181,6 +183,111 @@ namespace webproglamlamaproje.Data
                 .HasForeignKey<AsiKaydi>(
                     a => a.OncekiAsiKaydiId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Randevu - Evcil hayvan ilişkisi
+            builder.Entity<Randevu>()
+                .HasOne(r => r.EvcilHayvan)
+                .WithMany()
+                .HasForeignKey(r => r.EvcilHayvanId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Randevu - Veteriner ilişkisi
+            builder.Entity<Randevu>()
+                .HasOne(r => r.Veteriner)
+                .WithMany()
+                .HasForeignKey(r => r.VeterinerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Randevu - Klinik ilişkisi
+            builder.Entity<Randevu>()
+                .HasOne(r => r.Klinik)
+                .WithMany()
+                .HasForeignKey(r => r.KlinikId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Randevu - Hizmet ilişkisi
+            builder.Entity<Randevu>()
+                .HasOne(r => r.Hizmet)
+                .WithMany()
+                .HasForeignKey(r => r.HizmetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Randevu ücretinin hassasiyeti
+            builder.Entity<Randevu>()
+                .Property(r => r.Ucret)
+                .HasPrecision(18, 2);
+
+            // Eşzamanlı güncelleme kontrolü
+            builder.Entity<Randevu>()
+                .Property(r => r.RowVersion)
+                .IsRowVersion();
+
+            // Veteriner randevularının çakışma kontrolü
+            builder.Entity<Randevu>()
+                .HasIndex(r => new
+                {
+                    r.VeterinerId,
+                    r.BaslangicTarihi,
+                    r.BitisTarihi
+                });
+
+            // Evcil hayvan randevularının kontrolü
+            builder.Entity<Randevu>()
+                .HasIndex(r => new
+                {
+                    r.EvcilHayvanId,
+                    r.BaslangicTarihi,
+                    r.BitisTarihi
+                });
+
+            // Durum ve tarih filtreleme
+            builder.Entity<Randevu>()
+                .HasIndex(r => new
+                {
+                    r.Durum,
+                    r.BaslangicTarihi
+                });
+
+            builder.Entity<Randevu>()
+               .ToTable("Randevular", tablo =>
+               {
+                   // Bitiş zamanı başlangıçtan sonra olmalı
+                   tablo.HasCheckConstraint(
+                       "CK_Randevu_Tarih",
+                       "[BitisTarihi] > [BaslangicTarihi]");
+
+                   // Hizmet süresi geçerli olmalı
+                   tablo.HasCheckConstraint(
+                       "CK_Randevu_Sure",
+                       "[SureDakika] BETWEEN 1 AND 1440");
+
+                   // Hizmet süresi ile randevu aralığı eşleşmeli
+                   tablo.HasCheckConstraint(
+                       "CK_Randevu_SureUyumu",
+                       "DATEADD(MINUTE, [SureDakika], " +
+                       "[BaslangicTarihi]) = [BitisTarihi]");
+
+                   // Negatif ücret olamaz
+                   tablo.HasCheckConstraint(
+                       "CK_Randevu_Ucret",
+                       "[Ucret] >= 0");
+
+                   // Randevu durumu geçerli olmalı
+                   tablo.HasCheckConstraint(
+                       "CK_Randevu_Durum",
+                       "[Durum] IN (0, 1, 2, 3, 4)");
+
+                   // Muayene notu yalnızca tamamlanan randevuda bulunabilir
+                   tablo.HasCheckConstraint(
+                       "CK_Randevu_MuayeneNotu",
+                       "[MuayeneNotu] IS NULL OR [Durum] = 4");
+
+                   // Tamamlanma tarihi durumla uyumlu olmalı
+                   tablo.HasCheckConstraint(
+                       "CK_Randevu_Tamamlanma",
+                       "([Durum] = 4 AND [TamamlanmaTarihi] IS NOT NULL) " +
+                       "OR ([Durum] <> 4 AND [TamamlanmaTarihi] IS NULL)");
+               });
 
         }
     }

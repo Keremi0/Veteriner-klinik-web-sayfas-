@@ -307,17 +307,32 @@ namespace webproglamlamaproje.Services
                     break;
 
                 case "Veteriner":
+                    {
+                        var veterinerId = await _context.Veterinerler
+                            .AsNoTracking()
+                            .Where(v =>
+                                v.UserId == userId &&
+                                v.AktifMi)
+                            .Select(v => (int?)v.VeterinerId)
+                            .FirstOrDefaultAsync();
 
-                    // Veteriner yalnızca kendi oluşturduğu
-                    // ve halen yetkili olduğu hasta kayıtlarını görür.
-                    sorgu = sorgu.Where(a =>
-                        a.Veteriner.UserId == userId &&
-                        a.Veteriner.AktifMi &&
-                        _context.VeterinerHastalari.Any(vh =>
-                            vh.VeterinerId == a.VeterinerId &&
-                            vh.EvcilHayvanId == a.EvcilHayvanId));
+                        if (!veterinerId.HasValue)
+                        {
+                            return new AsiPanelIstatistikleri();
+                        }
 
-                    break;
+                        var yetkiliHastaIdleri =
+                            HastaYetkiServisi.YetkiliHastalar(
+                                    _context,
+                                    veterinerId.Value)
+                                .Select(e => e.EvcilHayvanId);
+
+                        sorgu = sorgu.Where(a =>
+                            a.VeterinerId == veterinerId.Value &&
+                            yetkiliHastaIdleri.Contains(a.EvcilHayvanId));
+
+                        break;
+                    }
 
                 case "Member":
 

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using webproglamlamaproje.Data;
 using webproglamlamaproje.Models;
+using webproglamlamaproje.Services;
 
 namespace webproglamlamaproje.Controllers
 {
@@ -191,6 +192,19 @@ namespace webproglamlamaproje.Controllers
                 veterinerler,
                 "VeterinerId",
                 "AdSoyad");
+
+            ViewData["RandevuYetkilileri"] = await HastaYetkiServisi
+                .YetkiliRandevular(_context)
+                .Where(r =>
+                    r.EvcilHayvanId == id &&
+                    r.Veteriner.AktifMi)
+                .Select(r =>
+                    r.Veteriner.Ad + " " +
+                    r.Veteriner.Soyad +
+                    " - ID: " + r.VeterinerId)
+                .Distinct()
+                .OrderBy(ad => ad)
+                .ToListAsync();
 
             return View(hayvan);
         }

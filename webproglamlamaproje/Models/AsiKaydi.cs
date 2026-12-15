@@ -55,6 +55,12 @@ namespace webproglamlamaproje.Models
         [ValidateNever]
         public AsiKaydi? SonrakiDozKaydi { get; set; }
 
+        // Aşının uygulandığı randevu
+        public int? RandevuId { get; set; }
+
+        [ValidateNever]
+        public Randevu? Randevu { get; set; }
+
         // Özel veri doğrulama kuralları
         public IEnumerable<ValidationResult> Validate(
             ValidationContext validationContext)

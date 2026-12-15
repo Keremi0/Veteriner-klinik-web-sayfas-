@@ -1,5 +1,6 @@
 ﻿@model IEnumerable<webproglamlamaproje.Models.Randevu>
 @using webproglamlamaproje.Models
+@using webproglamlamaproje.Services
 
 @{
     ViewData["Title"] = "Randevu Yönetimi";
@@ -277,14 +278,55 @@
 
                                 <td>
 
-                                    <a asp-controller="VeterinerRandevu"
-                                       asp-action="Details"
-                                       asp-route-id="@item.RandevuId"
-                                       class="btn btn-outline-success btn-sm">
+                                    <div class="d-flex flex-wrap gap-2">
 
-                                        Randevuyu İncele
+                                        <a asp-controller="VeterinerRandevu"
+                                           asp-action="Details"
+                                           asp-route-id="@item.RandevuId"
+                                           class="btn btn-outline-success btn-sm">
 
-                                    </a>
+                                            Detay
+
+                                        </a>
+
+                                        @if (RandevuServisi.MuayeneYapilabilirMi(item))
+                                        {
+                                            <a asp-controller="VeterinerRandevu"
+                                               asp-action="Muayene"
+                                               asp-route-id="@item.RandevuId"
+                                               class="btn btn-success btn-sm">
+
+                                                Muayene Yap
+
+                                            </a>
+                                        }
+
+                                        @if (RandevuServisi.MuayeneNotuDuzenlenebilirMi(item))
+                                        {
+                                            <a asp-controller="VeterinerRandevu"
+                                               asp-action="Muayene"
+                                               asp-route-id="@item.RandevuId"
+                                               class="btn btn-outline-secondary btn-sm">
+
+                                                Notu Düzenle
+
+                                            </a>
+                                        }
+
+                                        @if (RandevuServisi.AsiUygulanabilirMi(item)
+                                             && item.AsiKaydi == null)
+                                        {
+                                            <a asp-controller="VeterinerRandevu"
+                                               asp-action="AsiUygula"
+                                               asp-route-id="@item.RandevuId"
+                                               class="btn btn-outline-success btn-sm">
+
+                                                Aşı Uygula
+
+                                            </a>
+                                        }
+
+                                    </div>
 
                                 </td>
 

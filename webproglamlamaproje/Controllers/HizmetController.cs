@@ -193,6 +193,8 @@ namespace webproglamlamaproje.Controllers
             if (hizmet == null)
                 return NotFound();
 
+
+
             // Veteriner ilişkisini kontrol et
             bool veterinerVar =
                 await _context.VeterinerHizmetleri

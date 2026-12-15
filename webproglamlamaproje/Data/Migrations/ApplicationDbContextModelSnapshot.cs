@@ -250,6 +250,9 @@ namespace webproglamlamaproje.Data.Migrations
                     b.Property<int?>("OncekiAsiKaydiId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("RandevuId")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly?>("SonrakiAsiTarihi")
                         .HasColumnType("date");
 
@@ -264,6 +267,10 @@ namespace webproglamlamaproje.Data.Migrations
                     b.HasIndex("OncekiAsiKaydiId")
                         .IsUnique()
                         .HasFilter("[OncekiAsiKaydiId] IS NOT NULL");
+
+                    b.HasIndex("RandevuId")
+                        .IsUnique()
+                        .HasFilter("[RandevuId] IS NOT NULL");
 
                     b.HasIndex("SonrakiAsiTarihi");
 
@@ -735,6 +742,11 @@ namespace webproglamlamaproje.Data.Migrations
                         .HasForeignKey("webproglamlamaproje.Models.AsiKaydi", "OncekiAsiKaydiId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("webproglamlamaproje.Models.Randevu", "Randevu")
+                        .WithOne("AsiKaydi")
+                        .HasForeignKey("webproglamlamaproje.Models.AsiKaydi", "RandevuId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("webproglamlamaproje.Models.Veteriner", "Veteriner")
                         .WithMany("AsiKayitlari")
                         .HasForeignKey("VeterinerId")
@@ -744,6 +756,8 @@ namespace webproglamlamaproje.Data.Migrations
                     b.Navigation("EvcilHayvan");
 
                     b.Navigation("OncekiAsiKaydi");
+
+                    b.Navigation("Randevu");
 
                     b.Navigation("Veteriner");
                 });
@@ -915,6 +929,11 @@ namespace webproglamlamaproje.Data.Migrations
                     b.Navigation("CalismaSaatleri");
 
                     b.Navigation("Hizmetler");
+                });
+
+            modelBuilder.Entity("webproglamlamaproje.Models.Randevu", b =>
+                {
+                    b.Navigation("AsiKaydi");
                 });
 
             modelBuilder.Entity("webproglamlamaproje.Models.Veteriner", b =>

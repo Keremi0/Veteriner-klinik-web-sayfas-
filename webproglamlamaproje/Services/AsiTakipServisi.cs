@@ -4,6 +4,7 @@ using webproglamlamaproje.Data;
 using webproglamlamaproje.Models;
 using System.Security.Claims;
 using webproglamlamaproje.ViewModels;
+using Microsoft.Data.SqlClient;
 
 namespace webproglamlamaproje.Services
 {
@@ -367,6 +368,217 @@ namespace webproglamlamaproje.Services
                     AsiDurum.Gecikmis,
                     bugun).CountAsync()
             };
+        }
+
+        // Aşı kaydının tamamlanabilir olup olmadığını kontrol et
+        public static bool TamamlanabilirMi(
+           AsiKaydi kayit,
+           AsiDurum durum)
+        {
+            return kayit.SonrakiAsiTarihi.HasValue &&
+                   durum != AsiDurum.Tamamlandi &&
+                   durum != AsiDurum.Planlanmamis &&
+                   kayit.UygulamaTarihi <
+                       DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        // Aşı kaydını tamamla ve yeni kaydı oluştur
+        public async Task<(
+          bool Basarili,
+          string? Hata,
+          int? YeniKayitId)>
+          AsiTamamlaAsync(
+            ClaimsPrincipal kullanici,
+            int id,
+            DateOnly uygulamaTarihi,
+            DateOnly? sonrakiAsiTarihi,
+            string? aciklama)
+        {
+            var userId = kullanici.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            // Rol kontrolü
+            if (kullanici.Identity?.IsAuthenticated != true ||
+                !kullanici.IsInRole("Veteriner") ||
+                string.IsNullOrEmpty(userId))
+            {
+                return (false,
+                    "Aşı tamamlama yetkiniz bulunmuyor.",
+                    null);
+            }
+
+            var bugun =
+                DateOnly.FromDateTime(DateTime.Today);
+
+            // Tarih kontrolü
+            if (uygulamaTarihi > bugun ||
+                uygulamaTarihi == DateOnly.MinValue)
+            {
+                return (false,
+                    "Geçerli bir uygulama tarihi giriniz.",
+                    null);
+            }
+
+            if (sonrakiAsiTarihi.HasValue &&
+                sonrakiAsiTarihi.Value <= uygulamaTarihi)
+            {
+                return (false,
+                    "Sonraki aşı tarihi uygulama tarihinden sonra olmalıdır.",
+                    null);
+            }
+
+            if (aciklama?.Length > 500)
+            {
+                return (false,
+                    "Açıklama en fazla 500 karakter olabilir.",
+                    null);
+            }
+
+            try
+            {
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable);
+
+                // Aktif veterineri belirle
+                var veterinerId = await _context.Veterinerler
+                    .AsNoTracking()
+                    .Where(v =>
+                        v.UserId == userId &&
+                        v.AktifMi)
+                    .Select(v => (int?)v.VeterinerId)
+                    .FirstOrDefaultAsync();
+
+                if (!veterinerId.HasValue)
+                {
+                    return (false,
+                        "Aktif veteriner hesabı bulunamadı.",
+                        null);
+                }
+
+                // Manuel ve randevu üzerinden hasta yetkileri
+                var yetkiliHastaIdleri =
+                    HastaYetkiServisi.YetkiliHastalar(
+                            _context,
+                            veterinerId.Value)
+                        .Select(e => e.EvcilHayvanId);
+
+                // Veterinerin kendi yetkili aşı planını getir
+                var oncekiKayit = await _context.AsiKayitlari
+                    .AsNoTracking()
+                    .Include(a => a.EvcilHayvan)
+                    .FirstOrDefaultAsync(a =>
+                        a.AsiKaydiId == id &&
+                        a.VeterinerId == veterinerId.Value &&
+                        yetkiliHastaIdleri.Contains(
+                            a.EvcilHayvanId));
+
+                if (oncekiKayit == null)
+                {
+                    return (false,
+                        "Aşı kaydı bulunamadı veya erişim yetkiniz yok.",
+                        null);
+                }
+
+                // Önceki aşı için plan bulunmalı
+                if (!oncekiKayit.SonrakiAsiTarihi.HasValue)
+                {
+                    return (false,
+                        "Bu kayıt için sonraki aşı planı bulunmuyor.",
+                        null);
+                }
+
+                // Daha önce tamamlanmış mı?
+                bool tamamlanmisMi =
+                    await _context.AsiKayitlari.AnyAsync(a =>
+                        a.OncekiAsiKaydiId == id);
+
+                if (tamamlanmisMi)
+                {
+                    return (false,
+                        "Bu aşı planı daha önce tamamlanmış.",
+                        null);
+                }
+
+                // Yeni doz tarihi önceki dozdan sonra olmalı
+                if (uygulamaTarihi <=
+                    oncekiKayit.UygulamaTarihi)
+                {
+                    return (false,
+                        "Yeni uygulama tarihi önceki aşı tarihinden sonra olmalıdır.",
+                        null);
+                }
+
+                // Hayvan doğmadan önce aşı yapılamaz
+                if (uygulamaTarihi <
+                    oncekiKayit.EvcilHayvan.DogumTarihi)
+                {
+                    return (false,
+                        "Uygulama tarihi hayvanın doğum tarihinden önce olamaz.",
+                        null);
+                }
+
+                // Yeni aşı kaydını oluştur
+                var yeniKayit = new AsiKaydi
+                {
+                    AsiAdi = oncekiKayit.AsiAdi,
+
+                    EvcilHayvanId =
+                        oncekiKayit.EvcilHayvanId,
+
+                    VeterinerId =
+                        veterinerId.Value,
+
+                    UygulamaTarihi =
+                        uygulamaTarihi,
+
+                    SonrakiAsiTarihi =
+                        sonrakiAsiTarihi,
+
+                    Aciklama =
+                        string.IsNullOrWhiteSpace(aciklama)
+                            ? null
+                            : aciklama.Trim(),
+
+                    OncekiAsiKaydiId =
+                        oncekiKayit.AsiKaydiId,
+
+                    KayitTarihi =
+                        DateTime.UtcNow
+                };
+
+                _context.AsiKayitlari.Add(yeniKayit);
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                _logger.LogInformation(
+                    "Aşı planı {OncekiId} tamamlandı. " +
+                    "Yeni aşı kaydı: {YeniId}, Veteriner: {VeterinerId}",
+                    id,
+                    yeniKayit.AsiKaydiId,
+                    veterinerId.Value);
+
+                return (
+                    true,
+                    null,
+                    yeniKayit.AsiKaydiId);
+            }
+            catch (Exception ex)
+                when (ex is DbUpdateException ||
+                      ex is SqlException)
+            {
+                _logger.LogError(
+                    ex,
+                    "Aşı tamamlama işlemi başarısız.");
+
+                _context.ChangeTracker.Clear();
+
+                return (false,
+                    "Aşı tamamlanamadı. Sayfayı yenileyerek tekrar deneyiniz.",
+                    null);
+            }
         }
 
     }

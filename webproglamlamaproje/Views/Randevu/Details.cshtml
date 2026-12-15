@@ -218,6 +218,61 @@
         </div>
     }
 
+    @if (Model.AsiKaydi != null &&
+     Model.Durum == RandevuDurum.Tamamlandi)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold text-success mb-4">
+                    💉 Randevuda Uygulanan Aşı
+                </h5>
+
+                <dl class="row">
+
+                    <dt class="col-sm-5">Aşı Adı</dt>
+
+                    <dd class="col-sm-7">
+                        @Model.AsiKaydi.AsiAdi
+                    </dd>
+
+                    <dt class="col-sm-5">Uygulama Tarihi</dt>
+
+                    <dd class="col-sm-7">
+                        @Model.AsiKaydi.UygulamaTarihi.ToString("dd.MM.yyyy")
+                    </dd>
+
+                    <dt class="col-sm-5">Sonraki Doz Tarihi</dt>
+
+                    <dd class="col-sm-7">
+                        @(Model.AsiKaydi.SonrakiAsiTarihi?.ToString("dd.MM.yyyy")
+                            ?? "Planlanmamış")
+                    </dd>
+
+                    <dt class="col-sm-5">Açıklama</dt>
+
+                    <dd class="col-sm-7 text-break">
+                        @(Model.AsiKaydi.Aciklama
+                            ?? "Açıklama bulunmuyor.")
+                    </dd>
+
+                </dl>
+
+                <a asp-controller="AsiTakip"
+                   asp-action="Details"
+                   asp-route-id="@Model.AsiKaydi.AsiKaydiId"
+                   class="btn btn-outline-success">
+
+                    Aşı Detaylarını Görüntüle →
+
+                </a>
+
+            </div>
+
+        </div>
+    }
+
     <a asp-action="Index"
        class="btn btn-outline-secondary">
 

@@ -265,63 +265,48 @@
 
     </div>
 
+    <!-- Muayene Geçmişi -->
+    <div class="card border-0 shadow-sm mt-4">
 
-    <!-- Gelecek modüller -->
-    <div class="row g-3">
+        <div class="card-body p-4">
 
-        <div class="col-md-6">
+            <div class="rounded-3 d-flex
+                align-items-center
+                justify-content-center"
+                 style="width:55px;height:55px;
+                background:#ccfbf1;
+                font-size:30px;">
 
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body p-4">
-
-                    <div style="font-size:35px;">💉</div>
-
-                    <h5 class="fw-bold mt-3">Aşı Geçmişi</h5>
-
-                    <p class="text-muted">
-                        Hayvanınızın aşı kayıtları ve
-                        yaklaşan aşı tarihleri.
-                    </p>
-
-                    <span class="badge bg-secondary">
-                        Sonraki modülde
-                    </span>
-
-                </div>
+                🩺
 
             </div>
 
-        </div>
+            <h5 class="fw-bold mt-3">
+                Muayene Geçmişi
+            </h5>
 
-        <div class="col-md-6">
+            <p class="text-muted">
 
-            <div class="card border-0 shadow-sm h-100">
+                @Model.Ad adlı evcil hayvanınızın
+                tamamlanan muayenelerini ve veteriner
+                açıklamalarını görüntüleyin.
 
-                <div class="card-body p-4">
+            </p>
 
-                    <div style="font-size:35px;">📋</div>
+            <a asp-controller="Randevu"
+               asp-action="Index"
+               asp-route-hayvanId="@Model.EvcilHayvanId"
+               asp-route-durum="4"
+               class="btn btn-outline-success">
 
-                    <h5 class="fw-bold mt-3">
-                        Randevu ve Muayene Geçmişi
-                    </h5>
+                Muayene Geçmişini Görüntüle →
 
-                    <p class="text-muted">
-                        Geçmiş randevular ve veteriner
-                        muayene kayıtları.
-                    </p>
-
-                    <span class="badge bg-secondary">
-                        Sonraki modüllerde
-                    </span>
-
-                </div>
-
-            </div>
+            </a>
 
         </div>
 
     </div>
+    
 
     <a asp-action="Index"
        class="btn btn-outline-secondary mt-4">

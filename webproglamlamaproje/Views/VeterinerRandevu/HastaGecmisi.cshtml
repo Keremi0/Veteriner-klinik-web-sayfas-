@@ -1,0 +1,305 @@
+﻿@model webproglamlamaproje.ViewModels.HastaGecmisiViewModel
+
+@{
+    ViewData["Title"] = "Hasta Geçmişi";
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>VETERİNER PANELİ / HASTA GEÇMİŞİ</small>
+
+        <h2 class="fw-bold mt-3">
+            🐾 @Model.Hasta.Ad
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+
+            Hastaya ait kendi muayene ve aşı
+            kayıtlarınızı görüntüleyin.
+
+        </p>
+
+    </div>
+
+    <!-- Hasta bilgileri -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                Hasta Bilgileri
+            </h5>
+
+            <div class="row">
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">Hayvan</small>
+
+                    <h6 class="fw-bold mt-2">
+                        @Model.Hasta.Ad
+                    </h6>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">Tür ve Irk</small>
+
+                    <h6 class="fw-bold mt-2">
+
+                        @Model.Hasta.Tur /
+                        @Model.Hasta.Irk
+
+                    </h6>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">Kilo</small>
+
+                    <h6 class="fw-bold mt-2">
+                        @Model.Hasta.Kilo kg
+                    </h6>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">Hayvan Sahibi</small>
+
+                    <h6 class="fw-bold mt-2">
+
+                        @Model.Hasta.HayvanSahibi.Ad
+                        @Model.Hasta.HayvanSahibi.Soyad
+
+                    </h6>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- İstatistikler -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <small class="text-muted">
+                        🩺 Tamamlanan Muayeneler
+                    </small>
+
+                    <h2 class="fw-bold text-success mt-2">
+
+                        @Model.Muayeneler.Count
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <small class="text-muted">
+                        💉 Aşı Kayıtları
+                    </small>
+
+                    <h2 class="fw-bold text-success mt-2">
+
+                        @Model.AsiKayitlari.Count
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Muayene geçmişi -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                🩺 Muayene Geçmişi
+            </h5>
+
+            @if (!Model.Muayeneler.Any())
+            {
+                <div class="alert alert-info">
+
+                    Tamamlanmış muayene kaydı bulunmuyor.
+
+                </div>
+            }
+
+            @foreach (var item in Model.Muayeneler)
+            {
+                <div class="border rounded-3 p-3 mb-3">
+
+                    <div class="d-flex flex-wrap
+                        justify-content-between gap-2">
+
+                        <h6 class="fw-bold">
+
+                            @item.HizmetAdi
+
+                        </h6>
+
+                        <small class="text-muted">
+
+                            @item.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")
+
+                        </small>
+
+                    </div>
+
+                    <div class="text-break mt-3"
+                         style="white-space:pre-wrap;">
+                        @(item.MuayeneNotu ?? "Muayene notu bulunmuyor.")
+                    </div>
+
+                    <hr />
+
+                    <a asp-controller="VeterinerRandevu"
+                       asp-action="Details"
+                       asp-route-id="@item.RandevuId"
+                       class="btn btn-outline-success btn-sm">
+
+                        Randevu Detayları
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Aşı geçmişi -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                💉 Aşı Geçmişi
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Uygulama Tarihi</th>
+                            <th>Sonraki Aşı</th>
+                            <th>İşlemler</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.AsiKayitlari)
+                        {
+                            <tr>
+
+                                <td>
+                                    @item.AsiAdi
+                                </td>
+
+                                <td>
+
+                                    @item.UygulamaTarihi.ToString("dd.MM.yyyy")
+
+                                </td>
+
+                                <td>
+
+                                    @(item.SonrakiAsiTarihi?.ToString("dd.MM.yyyy")
+                                        ?? "Planlanmamış")
+
+                                </td>
+
+                                <td>
+
+                                    <a asp-controller="AsiKaydi"
+                                       asp-action="Details"
+                                       asp-route-id="@item.AsiKaydiId"
+                                       class="btn btn-outline-success btn-sm">
+
+                                        Detay
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!Model.AsiKayitlari.Any())
+                        {
+                            <tr>
+
+                                <td colspan="4"
+                                    class="text-center text-muted p-4">
+
+                                    Aşı kaydı bulunmuyor.
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <a asp-controller="AsiKaydi"
+               asp-action="Index"
+               asp-route-hastaId="@Model.Hasta.EvcilHayvanId"
+               class="btn btn-outline-success">
+
+                Aşı Kayıtlarına Git →
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="VeterinerRandevu"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        ← Randevu Listesine Dön
+
+    </a>
+
+</div>

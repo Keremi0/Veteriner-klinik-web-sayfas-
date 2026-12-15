@@ -70,7 +70,8 @@ namespace webproglamlamaproje.Controllers
         // Randevu listesi
         [HttpGet]
         public async Task<IActionResult> Index(
-    RandevuDurum? durum)
+           RandevuDurum? durum,
+           int? hayvanId)
         {
             if (!ModelState.IsValid)
             {
@@ -79,6 +80,28 @@ namespace webproglamlamaproje.Controllers
 
             var sorgu = _randevuServisi
                 .KendiRandevularim(User);
+
+            if (hayvanId.HasValue)
+            {
+                var userId = User.FindFirstValue(
+                    ClaimTypes.NameIdentifier);
+
+                bool hayvanYetkili = await _context.EvcilHayvanlar
+                    .AnyAsync(e =>
+                        e.EvcilHayvanId == hayvanId.Value &&
+                        userId != null &&
+                        e.HayvanSahibi.UserId == userId);
+
+                if (!hayvanYetkili)
+                {
+                    return NotFound();
+                }
+
+                sorgu = sorgu.Where(r =>
+                    r.EvcilHayvanId == hayvanId.Value);
+            }
+
+            ViewData["HayvanId"] = hayvanId;
 
             ViewData["ToplamRandevu"] =
                 await sorgu.CountAsync();
@@ -122,6 +145,7 @@ namespace webproglamlamaproje.Controllers
                 .Include(r => r.EvcilHayvan)
                 .Include(r => r.Veteriner)
                 .Include(r => r.Klinik)
+                .Include(r => r.AsiKaydi)
                 .FirstOrDefaultAsync(r =>
                     r.RandevuId == id);
 

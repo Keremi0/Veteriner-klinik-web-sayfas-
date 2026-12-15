@@ -1,0 +1,359 @@
+﻿@model webproglamlamaproje.ViewModels.RandevuAsiViewModel
+@using webproglamlamaproje.Models
+
+@{
+    ViewData["Title"] = "Aşı Uygula";
+
+    var randevu = (Randevu)ViewData["Randevu"]!;
+
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+    var minimumTarih =
+        DateOnly.FromDateTime(randevu.BaslangicTarihi);
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>VETERİNER PANELİ / AŞI UYGULAMASI</small>
+
+        <h2 class="fw-bold mt-3">
+            💉 Aşı Uygula
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            Aşı uygulamasını kaydedin ve randevuyu tamamlayın.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Hasta bilgileri -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="text-center">
+
+                        <div style="font-size:60px;">
+                            🐾
+                        </div>
+
+                        <h4 class="fw-bold mt-3">
+                            @randevu.EvcilHayvan.Ad
+                        </h4>
+
+                        <p class="text-muted">
+                            @randevu.EvcilHayvan.Tur ·
+                            @randevu.EvcilHayvan.Irk
+                        </p>
+
+                        @await Html.PartialAsync(
+                            "_RandevuDurumRozeti",
+                            randevu.Durum)
+
+                    </div>
+
+                    <hr />
+
+                    <dl class="row">
+
+                        <dt class="col-5">Randevu</dt>
+
+                        <dd class="col-7">
+                            #@randevu.RandevuId
+                        </dd>
+
+                        <dt class="col-5">Hizmet</dt>
+
+                        <dd class="col-7">
+                            @randevu.HizmetAdi
+                        </dd>
+
+                        <dt class="col-5">Tarih</dt>
+
+                        <dd class="col-7">
+                            @randevu.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")
+                        </dd>
+
+                        <dt class="col-5">Kilo</dt>
+
+                        <dd class="col-7">
+                            @randevu.EvcilHayvan.Kilo kg
+                        </dd>
+
+                    </dl>
+
+                    <hr />
+
+                    <a asp-controller="VeterinerRandevu"
+                       asp-action="HastaGecmisi"
+                       asp-route-id="@randevu.EvcilHayvanId"
+                       class="btn btn-outline-success w-100">
+
+                        Hasta Geçmişini Görüntüle
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Aşı uygulama formu -->
+        <div class="col-lg-8">
+
+            <form asp-controller="VeterinerRandevu"
+                  asp-action="AsiUygula"
+                  asp-route-id="@randevu.RandevuId"
+                  method="post">
+
+                <input type="hidden" asp-for="RowVersion" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-4">
+                            Aşı Bilgileri
+                        </h5>
+
+                        <div class="mb-3">
+
+                            <label asp-for="OncekiAsiKaydiId"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <select asp-for="OncekiAsiKaydiId"
+                                    asp-items="ViewBag.OncekiAsilar"
+                                    class="form-select">
+
+                                <option value="">
+                                    Yeni aşı oluştur
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="OncekiAsiKaydiId"
+                                  class="text-danger">
+                            </span>
+
+                            <small class="text-muted">
+                                Mevcut bir aşı planını seçerseniz
+                                önceki plan otomatik tamamlanacaktır.
+                            </small>
+
+                        </div>
+
+                        <div class="mb-3"
+                             id="asiAdiBolumu">
+
+                            <label asp-for="AsiAdi"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="AsiAdi"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="Aşı adını giriniz" />
+
+                            <span asp-validation-for="AsiAdi"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="UygulamaTarihi"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="UygulamaTarihi"
+                                       type="date"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       min="@minimumTarih.ToString("yyyy-MM-dd")"
+                                       max="@bugun.ToString("yyyy-MM-dd")"
+                                       class="form-control" />
+
+                                <span asp-validation-for="UygulamaTarihi"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="SonrakiAsiTarihi"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="SonrakiAsiTarihi"
+                                       type="date"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       class="form-control" />
+
+                                <span asp-validation-for="SonrakiAsiTarihi"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+
+                            <label asp-for="Aciklama"
+                                   class="form-label">
+                            </label>
+
+                            <textarea asp-for="Aciklama"
+                                      rows="4"
+                                      maxlength="500"
+                                      class="form-control"></textarea>
+
+                            <span asp-validation-for="Aciklama"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Muayene bilgileri -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-3">
+                            🩺 Muayene Bilgileri
+                        </h5>
+
+                        <div class="alert alert-info">
+
+                            <strong>
+                                Hayvan Sahibinin Açıklaması
+                            </strong>
+
+                            <p class="mb-0 mt-2 text-break">
+                                @(randevu.Aciklama
+                                    ?? "Açıklama bulunmuyor.")
+                            </p>
+
+                        </div>
+
+                        <label asp-for="MuayeneNotu"
+                               class="form-label fw-bold">
+                        </label>
+
+                        <textarea asp-for="MuayeneNotu"
+                                  rows="8"
+                                  maxlength="2000"
+                                  class="form-control"
+                                  placeholder="Muayene bulgularını ve uygulama bilgilerini yazınız..."></textarea>
+
+                        <span asp-validation-for="MuayeneNotu"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="alert alert-warning">
+
+                    <strong>İşlem sonucunda:</strong>
+
+                    <ul class="mb-0 mt-2">
+                        <li>Yeni aşı kaydı oluşturulacaktır.</li>
+                        <li>Varsa önceki aşı planı tamamlanacaktır.</li>
+                        <li>Muayene notu kaydedilecektir.</li>
+                        <li>Randevu tamamlandı durumuna geçecektir.</li>
+                    </ul>
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            onclick="return confirm('Aşı uygulamasını ve randevuyu tamamlamak istiyor musunuz?');">
+
+                        ✓ Aşıyı ve Randevuyu Tamamla
+
+                    </button>
+
+                    <a asp-controller="VeterinerRandevu"
+                       asp-action="Details"
+                       asp-route-id="@randevu.RandevuId"
+                       class="btn btn-outline-secondary">
+
+                        Vazgeç
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const oncekiAsi =
+            document.getElementById("OncekiAsiKaydiId");
+
+        const asiAdi =
+            document.getElementById("AsiAdi");
+
+        const asiAdiBolumu =
+            document.getElementById("asiAdiBolumu");
+
+        if (oncekiAsi instanceof HTMLSelectElement &&
+            asiAdi instanceof HTMLInputElement &&
+            asiAdiBolumu instanceof HTMLElement) {
+
+            const alanlariGuncelle = () => {
+
+                const planSecildi =
+                    oncekiAsi.value !== "";
+
+                asiAdiBolumu.hidden = planSecildi;
+
+                asiAdi.disabled = planSecildi;
+
+                asiAdi.required = !planSecildi;
+            };
+
+            oncekiAsi.addEventListener(
+                "change",
+                alanlariGuncelle);
+
+            alanlariGuncelle();
+        }
+
+    </script>
+
+}

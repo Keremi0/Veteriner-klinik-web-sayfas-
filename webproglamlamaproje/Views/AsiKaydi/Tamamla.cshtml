@@ -1,0 +1,283 @@
+﻿@model webproglamlamaproje.ViewModels.AsiTamamlamaViewModel
+@using webproglamlamaproje.Models
+
+@{
+    ViewData["Title"] = "Aşıyı Tamamla";
+
+    var plan = (AsiKaydi)ViewData["Plan"]!;
+
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+    var minimumTarih = plan.UygulamaTarihi.AddDays(1);
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>VETERİNER PANELİ / AŞI TAKİBİ</small>
+
+        <h2 class="fw-bold mt-3">
+            💉 Aşıyı Tamamla
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+
+            @plan.EvcilHayvan.Ad adlı hastanın
+            aşı uygulamasını kaydedin.
+
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Önceki aşı bilgileri -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="text-center">
+
+                        <div style="font-size:60px;">
+                            🐾
+                        </div>
+
+                        <h4 class="fw-bold mt-3">
+                            @plan.EvcilHayvan.Ad
+                        </h4>
+
+                        <p class="text-muted">
+                            @plan.EvcilHayvan.Tur ·
+                            @plan.EvcilHayvan.Irk
+                        </p>
+
+                    </div>
+
+                    <hr />
+
+                    <h5 class="fw-bold mb-4">
+                        Önceki Aşı Planı
+                    </h5>
+
+                    <small class="text-muted">
+                        Aşı Kayıt Numarası
+                    </small>
+
+                    <h6 class="fw-bold mt-2">
+                        #@plan.AsiKaydiId
+                    </h6>
+
+                    <hr />
+
+                    <small class="text-muted">
+                        Aşı Adı
+                    </small>
+
+                    <h6 class="fw-bold mt-2">
+                        @plan.AsiAdi
+                    </h6>
+
+                    <hr />
+
+                    <small class="text-muted">
+                        Önceki Uygulama Tarihi
+                    </small>
+
+                    <h6 class="fw-bold mt-2">
+
+                        @plan.UygulamaTarihi.ToString("dd.MM.yyyy")
+
+                    </h6>
+
+                    <hr />
+
+                    <small class="text-muted">
+                        Planlanan Aşı Tarihi
+                    </small>
+
+                    <h6 class="fw-bold text-success mt-2">
+
+                        @(plan.SonrakiAsiTarihi?.ToString("dd.MM.yyyy")
+                            ?? "Planlanmamış")
+
+                    </h6>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Aşı tamamlama formu -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Yeni Aşı Uygulaması
+                    </h5>
+
+                    <form asp-controller="AsiKaydi"
+                          asp-action="Tamamla"
+                          asp-route-id="@plan.AsiKaydiId"
+                          method="post">
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Evcil Hayvan
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       value="@plan.EvcilHayvan.Ad"
+                                       readonly />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Aşı Adı
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       value="@plan.AsiAdi"
+                                       readonly />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="UygulamaTarihi"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="UygulamaTarihi"
+                                       type="date"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       min="@minimumTarih.ToString("yyyy-MM-dd")"
+                                       max="@bugun.ToString("yyyy-MM-dd")"
+                                       class="form-control" />
+
+                                <span asp-validation-for="UygulamaTarihi"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="SonrakiAsiTarihi"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="SonrakiAsiTarihi"
+                                       type="date"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       class="form-control" />
+
+                                <span asp-validation-for="SonrakiAsiTarihi"
+                                      class="text-danger">
+                                </span>
+
+                                <small class="text-muted">
+                                    Sonraki doz yoksa boş bırakabilirsiniz.
+                                </small>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Aciklama"
+                                       class="form-label">
+                                </label>
+
+                                <textarea asp-for="Aciklama"
+                                          rows="5"
+                                          maxlength="500"
+                                          class="form-control"
+                                          placeholder="Aşı uygulamasıyla ilgili açıklamalar..."></textarea>
+
+                                <span asp-validation-for="Aciklama"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-warning mt-4">
+
+                            <strong>Dikkat!</strong>
+
+                            <p class="mb-0 mt-2">
+
+                                Bu işlem sonucunda yeni bir aşı
+                                kaydı oluşturulacak ve önceki
+                                aşı planı tamamlandı olarak
+                                işaretlenecektir.
+
+                            </p>
+
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-success"
+                                    onclick="return confirm('Aşı uygulamasını tamamlamak istiyor musunuz?');">
+
+                                ✓ Aşıyı Tamamla
+
+                            </button>
+
+                            <a asp-controller="AsiKaydi"
+                               asp-action="Details"
+                               asp-route-id="@plan.AsiKaydiId"
+                               class="btn btn-outline-secondary">
+
+                                Vazgeç
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="AsiKaydi"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Aşı Kayıtlarına Dön
+
+    </a>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

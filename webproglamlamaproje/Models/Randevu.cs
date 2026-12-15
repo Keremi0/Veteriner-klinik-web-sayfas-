@@ -31,6 +31,7 @@ namespace webproglamlamaproje.Models
 
         [ValidateNever]
         public Hizmet Hizmet { get; set; } = null!;
+    
 
         // Randevu oluşturulduğundaki hizmet adı
         [Required]
@@ -74,6 +75,10 @@ namespace webproglamlamaproje.Models
         [StringLength(500)]
         [Display(Name = "İşlem Nedeni")]
         public string? IslemNedeni { get; set; }
+
+        // Randevu kapsamında uygulanan aşı
+        [ValidateNever]
+        public AsiKaydi? AsiKaydi { get; set; }
 
         // Randevunun oluşturulma zamanı
         public DateTime KayitTarihi { get; set; }

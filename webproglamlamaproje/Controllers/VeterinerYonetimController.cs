@@ -552,6 +552,18 @@ namespace webproglamlamaproje.Controllers
                 return NotFound();
             }
 
+            bool randevuVar = await _context.Randevular
+               .AnyAsync(r => r.VeterinerId == id);
+
+            if (randevuVar)
+            {
+                TempData["Hata"] =
+                    "Randevu geçmişi bulunan veteriner silinemez. " +
+                    "Bunun yerine veterineri pasif duruma getirebilirsiniz.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             bool hizmetVar = await _context.VeterinerHizmetleri
                 .AnyAsync(x => x.VeterinerId == id);
 

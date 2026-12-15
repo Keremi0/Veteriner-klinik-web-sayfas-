@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using webproglamlamaproje.Models;
 using webproglamlamaproje.Services;
+using webproglamlamaproje.ViewModels;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace webproglamlamaproje.Controllers
 {
@@ -28,7 +30,27 @@ namespace webproglamlamaproje.Controllers
                 .Include(r => r.EvcilHayvan)
                 .ThenInclude(e => e.HayvanSahibi)
                 .Include(r => r.Klinik)
-                .Include(r => r.Veteriner);
+                .Include(r => r.Veteriner)
+                .Include(r => r.AsiKaydi);
+        }
+
+        // Aşı formunu hazırlamak için gerekli verileri ViewData'ya ekler
+        private async Task AsiFormunuHazirla(
+             Randevu randevu,
+             RandevuAsiViewModel model)
+        {
+            var planlar = await _randevuServisi
+                .RandevuAsiPlanlariGetirAsync(
+                    User,
+                    randevu.RandevuId);
+
+            ViewData["OncekiAsilar"] = new SelectList(
+                planlar,
+                "Id",
+                "Metin",
+                model.OncekiAsiKaydiId);
+
+            ViewData["Randevu"] = randevu;
         }
 
         // Randevuları listele
@@ -123,7 +145,108 @@ namespace webproglamlamaproje.Controllers
                 return NotFound();
             }
 
+            var hastaGecmisi = await _randevuServisi
+                .HastaGecmisiGetirAsync(
+                    User,
+                    randevu.EvcilHayvanId);
+
+            ViewData["HastaGecmisiYetkisi"] =
+                hastaGecmisi != null;
+
             return View(randevu);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Muayene(int id)
+        {
+            var randevu = await RandevuSorgusu()
+                .FirstOrDefaultAsync(r =>
+                    r.RandevuId == id);
+
+            if (randevu == null)
+            {
+                return NotFound();
+            }
+
+            if (!RandevuServisi.MuayeneYapilabilirMi(randevu) &&
+                !RandevuServisi.MuayeneNotuDuzenlenebilirMi(randevu))
+            {
+                TempData["Hata"] =
+                    "Bu randevu için muayene işlemi yapılamaz.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id });
+            }
+
+            var model = new MuayeneViewModel
+            {
+                MuayeneNotu =
+                    randevu.MuayeneNotu ?? string.Empty,
+
+                RowVersion =
+                    Convert.ToBase64String(randevu.RowVersion)
+            };
+
+            ViewData["Randevu"] = randevu;
+
+            return View(model);
+        }
+
+        // Hasta geçmişini görüntüle
+        [HttpGet]
+        public async Task<IActionResult> HastaGecmisi(int id)
+        {
+            if (id <= 0)
+            {
+                return BadRequest();
+            }
+
+            var model = await _randevuServisi
+                .HastaGecmisiGetirAsync(User, id);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            return View(model);
+        }
+
+        // Aşı uygulama formunu görüntüle
+        [HttpGet]
+        public async Task<IActionResult> AsiUygula(int id)
+        {
+            var randevu = await RandevuSorgusu()
+                .FirstOrDefaultAsync(r =>
+                    r.RandevuId == id);
+
+            if (randevu == null)
+            {
+                return NotFound();
+            }
+
+            if (!RandevuServisi.AsiUygulanabilirMi(randevu) ||
+                randevu.AsiKaydi != null)
+            {
+                TempData["Hata"] =
+                    "Bu randevu için aşı uygulaması yapılamaz.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id });
+            }
+
+            var model = new RandevuAsiViewModel
+            {
+                UygulamaTarihi =
+                    DateOnly.FromDateTime(DateTime.Today),
+
+                RowVersion =
+                    Convert.ToBase64String(randevu.RowVersion)
+            };
+
+            await AsiFormunuHazirla(randevu, model);
+
+            return View(model);
         }
 
         // Randevu durumunu güncelle
@@ -181,6 +304,123 @@ namespace webproglamlamaproje.Controllers
                         _ => "İşlem tamamlandı."
                     };
             }
+
+            return RedirectToAction(
+                nameof(Details), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Muayene(
+            int id,
+            MuayeneViewModel model)
+        {
+            var randevu = await RandevuSorgusu()
+                .FirstOrDefaultAsync(r =>
+                    r.RandevuId == id);
+
+            if (randevu == null)
+            {
+                return NotFound();
+            }
+
+            if (!RandevuServisi.MuayeneYapilabilirMi(randevu) &&
+                !RandevuServisi.MuayeneNotuDuzenlenebilirMi(randevu))
+            {
+                TempData["Hata"] =
+                    "Bu randevu için muayene işlemi yapılamaz.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id });
+            }
+
+            ViewData["Randevu"] = randevu;
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            bool yeniMuayene =
+                randevu.Durum == RandevuDurum.Onaylandi;
+
+            var sonuc = await _randevuServisi
+                .MuayeneKaydetAsync(
+                    User,
+                    id,
+                    model.MuayeneNotu,
+                    model.RowVersion);
+
+            if (!sonuc.Basarili)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    sonuc.Hata ?? "Muayene kaydedilemedi.");
+
+                return View(model);
+            }
+
+            TempData["Basari"] = yeniMuayene
+                ? "Muayene başarıyla tamamlandı."
+                : "Muayene notu başarıyla güncellendi.";
+
+            return RedirectToAction(
+                nameof(Details), new { id });
+        }
+
+        // Aşı uygulama işlemi
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AsiUygula(
+            int id,
+            RandevuAsiViewModel model)
+        {
+            var randevu = await RandevuSorgusu()
+                .FirstOrDefaultAsync(r =>
+                    r.RandevuId == id);
+
+            if (randevu == null)
+            {
+                return NotFound();
+            }
+
+            if (!RandevuServisi.AsiUygulanabilirMi(randevu) ||
+                randevu.AsiKaydi != null)
+            {
+                TempData["Hata"] =
+                    "Bu randevu için aşı uygulaması yapılamaz.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id });
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await AsiFormunuHazirla(randevu, model);
+
+                return View(model);
+            }
+
+            var sonuc = await _randevuServisi
+                .RandevuAsiUygulaAsync(
+                    User,
+                    id,
+                    model);
+
+            if (!sonuc.Basarili)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    sonuc.Hata ??
+                    "Aşı uygulaması başarısız.");
+
+                await AsiFormunuHazirla(randevu, model);
+
+                return View(model);
+            }
+
+            TempData["Basari"] =
+                "Aşı başarıyla kaydedildi ve randevu tamamlandı.";
 
             return RedirectToAction(
                 nameof(Details), new { id });

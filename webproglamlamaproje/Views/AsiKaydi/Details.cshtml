@@ -1,6 +1,7 @@
 ﻿@model webproglamlamaproje.Models.AsiKaydi
 
 @using webproglamlamaproje.Models
+@using webproglamlamaproje.Services
 
 @{
     ViewData["Title"] = "Aşı Kaydı Detayları";
@@ -153,6 +154,68 @@
 
                 </div>
             </div>
+
+        </div>
+
+    </div>
+
+    <!-- Aşı Tamamlama İşlemleri -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold">
+                💉 Aşı Tamamlama İşlemleri
+            </h5>
+
+            @if (ViewData["AsiDurumu"] is AsiDurum asiDurumu)
+            {
+                if (AsiTakipServisi.TamamlanabilirMi(
+                    Model, asiDurumu))
+                {
+                    <p class="text-muted">
+
+                        Bu aşı planına ait yeni uygulamayı
+                        kaydedebilir ve mevcut planı
+                        tamamlayabilirsiniz.
+
+                    </p>
+
+                    <a asp-controller="AsiKaydi"
+                       asp-action="Tamamla"
+                       asp-route-id="@Model.AsiKaydiId"
+                       class="btn btn-success">
+
+                        ✓ Aşıyı Tamamla
+
+                    </a>
+                }
+                else if (asiDurumu == AsiDurum.Tamamlandi)
+                {
+                    <div class="alert alert-success mb-0">
+
+                        ✓ Bu aşı planı başarıyla tamamlanmıştır.
+
+                    </div>
+                }
+                else if (asiDurumu == AsiDurum.Planlanmamis)
+                {
+                    <div class="alert alert-info mb-0">
+
+                        Bu aşı kaydı için sonraki doz
+                        planı bulunmuyor.
+
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info mb-0">
+
+                        Bu aşı planı şu anda tamamlanamaz.
+
+                    </div>
+                }
+            }
 
         </div>
 

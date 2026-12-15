@@ -289,6 +289,13 @@ namespace webproglamlamaproje.Data
                        "OR ([Durum] <> 4 AND [TamamlanmaTarihi] IS NULL)");
                });
 
+            // Randevu - Aşı kaydı ilişkisi
+            builder.Entity<AsiKaydi>()
+                .HasOne(a => a.Randevu)
+                .WithOne(r => r.AsiKaydi)
+                .HasForeignKey<AsiKaydi>(a => a.RandevuId)
+                .OnDelete(DeleteBehavior.Restrict);
+
         }
     }
 }

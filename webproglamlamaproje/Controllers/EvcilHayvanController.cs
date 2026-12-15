@@ -390,6 +390,17 @@ namespace webproglamlamaproje.Controllers
                 return NotFound();
             }
 
+            bool randevuVar = await _context.Randevular
+               .AnyAsync(r => r.EvcilHayvanId == id);
+
+            if (randevuVar)
+            {
+                TempData["Hata"] =
+                    "Randevu geçmişi bulunan evcil hayvan silinemez.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             bool asiKaydiVar = await _context.AsiKayitlari
                 .AnyAsync(a => a.EvcilHayvanId == id);
 

@@ -42,6 +42,22 @@
         <!-- Hasta bilgileri -->
         <div class="col-lg-4">
 
+            @if (ViewData["HastaGecmisiYetkisi"] is true)
+            {
+                <div class="d-grid mt-3">
+
+                    <a asp-controller="VeterinerRandevu"
+                       asp-action="HastaGecmisi"
+                       asp-route-id="@Model.EvcilHayvanId"
+                       class="btn btn-outline-success">
+
+                        Hasta Geçmişini Görüntüle →
+
+                    </a>
+
+                </div>
+            }
+
             <div class="card border-0 shadow-sm h-100">
 
                 <div class="card-body text-center p-4">
@@ -292,6 +308,156 @@
 
         </div>
     }
+
+    <!-- Muayene Yönetimi -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold">
+                🩺 Muayene Yönetimi
+            </h5>
+
+            @if (RandevuServisi.MuayeneYapilabilirMi(Model))
+            {
+                <p class="text-muted">
+
+                    Randevu başlangıç zamanı geldi.
+                    Muayene bilgilerini kaydedebilirsiniz.
+
+                </p>
+
+                <a asp-controller="VeterinerRandevu"
+                   asp-action="Muayene"
+                   asp-route-id="@Model.RandevuId"
+                   class="btn btn-success">
+
+                    Muayene Yap →
+
+                </a>
+            }
+            else if (
+                RandevuServisi.MuayeneNotuDuzenlenebilirMi(Model))
+            {
+                <p class="text-muted">
+
+                    Bu muayene tamamlanmıştır.
+                    Gerekirse muayene notunu güncelleyebilirsiniz.
+
+                </p>
+
+                <a asp-controller="VeterinerRandevu"
+                   asp-action="Muayene"
+                   asp-route-id="@Model.RandevuId"
+                   class="btn btn-outline-success">
+
+                    Muayene Notunu Düzenle
+
+                </a>
+            }
+            else if (Model.Durum == RandevuDurum.Onaylandi)
+            {
+                <div class="alert alert-info mb-0">
+
+                    Muayene işlemi randevunun başlangıç
+                    zamanı geldiğinde açılacaktır.
+
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+
+                    Mevcut randevu durumunda muayene
+                    işlemi gerçekleştirilemez.
+
+                </p>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Aşı Uygulama Yönetimi -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold">
+                💉 Aşı Uygulama Yönetimi
+            </h5>
+
+            @if (Model.AsiKaydi != null)
+            {
+                <div class="alert alert-success">
+
+                    Bu randevu kapsamında aşı uygulanmıştır.
+
+                </div>
+
+                <dl class="row">
+
+                    <dt class="col-sm-5">Aşı Adı</dt>
+
+                    <dd class="col-sm-7">
+                        @Model.AsiKaydi.AsiAdi
+                    </dd>
+
+                    <dt class="col-sm-5">Uygulama Tarihi</dt>
+
+                    <dd class="col-sm-7">
+                        @Model.AsiKaydi.UygulamaTarihi.ToString("dd.MM.yyyy")
+                    </dd>
+
+                    <dt class="col-sm-5">Sonraki Doz</dt>
+
+                    <dd class="col-sm-7">
+                        @(Model.AsiKaydi.SonrakiAsiTarihi?.ToString("dd.MM.yyyy")
+                            ?? "Planlanmamış")
+                    </dd>
+
+                </dl>
+
+                <a asp-controller="AsiKaydi"
+                   asp-action="Details"
+                   asp-route-id="@Model.AsiKaydi.AsiKaydiId"
+                   class="btn btn-outline-success">
+
+                    Aşı Kaydını Görüntüle →
+
+                </a>
+            }
+            else if (RandevuServisi.AsiUygulanabilirMi(Model))
+            {
+                <p class="text-muted">
+
+                    Yeni bir aşı uygulayabilir veya mevcut
+                    bir aşı planını tamamlayabilirsiniz.
+
+                </p>
+
+                <a asp-controller="VeterinerRandevu"
+                   asp-action="AsiUygula"
+                   asp-route-id="@Model.RandevuId"
+                   class="btn btn-success">
+
+                    💉 Aşı Uygula
+
+                </a>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+
+                    Bu randevu için aşı uygulaması bulunmuyor
+                    veya henüz işlem yapılamıyor.
+
+                </p>
+            }
+
+        </div>
+
+    </div>
 
     <a asp-controller="VeterinerRandevu"
        asp-action="Index"

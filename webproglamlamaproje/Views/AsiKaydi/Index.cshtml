@@ -315,6 +315,23 @@
 
                                         </a>
 
+                                        @if (durumlar.TryGetValue(
+                                          item.AsiKaydiId,
+                                          out var tamamlamaDurumu)
+                                          && AsiTakipServisi.TamamlanabilirMi(
+                                          item,
+                                          tamamlamaDurumu))
+                                        {
+                                            <a asp-controller="AsiKaydi"
+                                               asp-action="Tamamla"
+                                               asp-route-id="@item.AsiKaydiId"
+                                               class="btn btn-success btn-sm">
+
+                                                Tamamla
+
+                                            </a>
+                                        }
+
                                     </div>
                                 </td>
 

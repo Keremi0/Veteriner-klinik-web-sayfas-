@@ -139,6 +139,13 @@
                   method="get"
                   class="row g-3 mb-4">
 
+                @if (ViewData["HayvanId"] is int hayvanId)
+                {
+                    <input type="hidden"
+                           name="hayvanId"
+                           value="@hayvanId" />
+                }
+
                 <div class="col-md-5">
 
                     <label for="durum"

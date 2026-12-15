@@ -331,6 +331,15 @@ namespace webproglamlamaproje.Controllers
                     nameof(Delete), new { id });
             }
 
+            if (kayit.RandevuId.HasValue)
+            {
+                TempData["Hata"] =
+                    "Bu aşı bir randevuya bağlı olduğu için silinemez.";
+
+                return RedirectToAction(
+                    nameof(Delete), new { id });
+            }
+
             try
             {
                 _context.AsiKayitlari.Remove(kayit);

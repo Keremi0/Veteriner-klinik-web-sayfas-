@@ -335,6 +335,60 @@ namespace webproglamlamaproje.Controllers
             return View(model);
         }
 
+        // Aşı kaydını tamamla ekranı
+        [HttpGet]
+        public async Task<IActionResult> Tamamla(int id)
+        {
+            var veterinerId =
+                await AktifVeterinerIdGetir();
+
+            if (!veterinerId.HasValue)
+            {
+                return Forbid();
+            }
+
+            var kayit = await KendiAsiKayitlarim(
+                    veterinerId.Value)
+                .AsNoTracking()
+                .Include(a => a.EvcilHayvan)
+                .FirstOrDefaultAsync(a =>
+                    a.AsiKaydiId == id);
+
+            if (kayit == null)
+            {
+                return NotFound();
+            }
+
+            var bugun =
+                DateOnly.FromDateTime(DateTime.Today);
+
+            var durumlar = await _asiTakipServisi
+                .DurumlariGetirAsync(
+                    new[] { kayit },
+                    bugun);
+
+            var durum = durumlar[kayit.AsiKaydiId];
+
+            if (!AsiTakipServisi.TamamlanabilirMi(
+                    kayit, durum))
+            {
+                TempData["PlanHata"] =
+                    "Bu aşı planı tamamlanamaz.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id });
+            }
+
+            var model = new AsiTamamlamaViewModel
+            {
+                UygulamaTarihi = bugun
+            };
+
+            ViewData["Plan"] = kayit;
+
+            return View(model);
+        }
+
 
         // Yeni aşı kaydını oluştur
         [HttpPost]
@@ -489,8 +543,8 @@ namespace webproglamlamaproje.Controllers
                 }
 
                 bool sonrakiDozVar =
-    await _context.AsiKayitlari.AnyAsync(a =>
-        a.OncekiAsiKaydiId == kayit.AsiKaydiId);
+                  await _context.AsiKayitlari.AnyAsync(a =>
+                   a.OncekiAsiKaydiId == kayit.AsiKaydiId);
 
                 bool oncekiPlanVar =
                     kayit.OncekiAsiKaydiId.HasValue;
@@ -521,6 +575,26 @@ namespace webproglamlamaproje.Controllers
                     ModelState.AddModelError(
                         nameof(model.SonrakiAsiTarihi),
                         "Tamamlanmış aşı planının tarihi değiştirilemez.");
+                }
+
+                if (kayit.RandevuId.HasValue)
+                {
+                    if (!string.Equals(
+                        model.AsiAdi?.Trim(),
+                        kayit.AsiAdi,
+                        StringComparison.Ordinal))
+                    {
+                        ModelState.AddModelError(
+                            nameof(model.AsiAdi),
+                            "Randevuya bağlı aşının adı değiştirilemez.");
+                    }
+
+                    if (model.UygulamaTarihi != kayit.UygulamaTarihi)
+                    {
+                        ModelState.AddModelError(
+                            nameof(model.UygulamaTarihi),
+                            "Randevuya bağlı aşının uygulama tarihi değiştirilemez.");
+                    }
                 }
 
                 if (!ModelState.IsValid)
@@ -609,6 +683,82 @@ namespace webproglamlamaproje.Controllers
 
             return RedirectToAction(
                 nameof(Details), new { id });
+        }
+
+        // Aşı kaydını tamamla ve yeni aşı planı oluştur
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Tamamla(
+          int id,
+          AsiTamamlamaViewModel model)
+        {
+            var veterinerId =
+                await AktifVeterinerIdGetir();
+
+            if (!veterinerId.HasValue)
+            {
+                return Forbid();
+            }
+
+            var kayit = await KendiAsiKayitlarim(
+                    veterinerId.Value)
+                .AsNoTracking()
+                .Include(a => a.EvcilHayvan)
+                .FirstOrDefaultAsync(a =>
+                    a.AsiKaydiId == id);
+
+            if (kayit == null)
+            {
+                return NotFound();
+            }
+
+            var durumlar = await _asiTakipServisi
+                .DurumlariGetirAsync(
+                    new[] { kayit },
+                    DateOnly.FromDateTime(DateTime.Today));
+
+            if (!AsiTakipServisi.TamamlanabilirMi(
+                    kayit,
+                    durumlar[kayit.AsiKaydiId]))
+            {
+                TempData["PlanHata"] =
+                    "Bu aşı planı artık tamamlanamaz.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id });
+            }
+
+            ViewData["Plan"] = kayit;
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var sonuc = await _asiTakipServisi
+                .AsiTamamlaAsync(
+                    User,
+                    id,
+                    model.UygulamaTarihi!.Value,
+                    model.SonrakiAsiTarihi,
+                    model.Aciklama);
+
+            if (!sonuc.Basarili)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    sonuc.Hata ??
+                    "Aşı tamamlama işlemi başarısız.");
+
+                return View(model);
+            }
+
+            TempData["PlanBasari"] =
+                "Aşı başarıyla tamamlandı. Yeni aşı kaydı oluşturuldu.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = sonuc.YeniKayitId });
         }
 
     }

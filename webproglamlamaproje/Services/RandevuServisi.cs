@@ -1,9 +1,11 @@
-﻿using System.Data;
-using System.Security.Claims;
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.Data;
+using System.Security.Claims;
 using webproglamlamaproje.Data;
 using webproglamlamaproje.Models;
+using webproglamlamaproje.ViewModels;
 
 namespace webproglamlamaproje.Services
 {
@@ -1003,5 +1005,623 @@ namespace webproglamlamaproje.Services
                     null);
             }
         }
+
+        // Muayene yapılabilir mi?
+        public static bool MuayeneYapilabilirMi(
+             Randevu randevu)
+        {
+            return randevu.Durum == RandevuDurum.Onaylandi &&
+                   randevu.BaslangicTarihi <= Simdi();
+        }
+
+        // Muayene notu düzenlenebilir mi?
+        public static bool MuayeneNotuDuzenlenebilirMi(
+             Randevu randevu)
+        {
+            return randevu.Durum == RandevuDurum.Tamamlandi;
+        }
+
+        // Muayene notunu kaydet
+        public async Task<RandevuOlusturmaSonucu>
+        MuayeneKaydetAsync(
+            ClaimsPrincipal kullanici,
+            int id,
+            string? muayeneNotu,
+            string? rowVersion)
+        {
+            muayeneNotu = muayeneNotu?.Trim();
+
+            if (string.IsNullOrWhiteSpace(muayeneNotu))
+            {
+                return new(false,
+                    "Muayene notu boş bırakılamaz.",
+                    null);
+            }
+
+            if (muayeneNotu.Length > 2000)
+            {
+                return new(false,
+                    "Muayene notu en fazla 2000 karakter olabilir.",
+                    null);
+            }
+
+            try
+            {
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable);
+
+                // Yalnızca giriş yapan veterinere ait randevu
+                var randevu = await VeterinerRandevulari(kullanici)
+                    .AsTracking()
+                    .FirstOrDefaultAsync(r =>
+                        r.RandevuId == id);
+
+                if (randevu == null)
+                {
+                    return new(false,
+                        "Randevu bulunamadı veya erişim yetkiniz yok.",
+                        null);
+                }
+
+                // Eşzamanlı işlem kontrolü
+                if (Convert.ToBase64String(randevu.RowVersion)
+                    != rowVersion)
+                {
+                    return new(false,
+                        "Randevu başka bir işlem tarafından değiştirildi. " +
+                        "Muayene ekranını yeniden açınız.",
+                        null);
+                }
+
+                bool yeniMuayene =
+                    MuayeneYapilabilirMi(randevu);
+
+                bool notDuzenleme =
+                    MuayeneNotuDuzenlenebilirMi(randevu);
+
+                if (!yeniMuayene && !notDuzenleme)
+                {
+                    return new(false,
+                        "Bu randevu için muayene notu girilemez.",
+                        null);
+                }
+
+                // Muayene notunu kaydet
+                randevu.MuayeneNotu = muayeneNotu;
+
+                // İlk defa tamamlanan muayene
+                if (yeniMuayene)
+                {
+                    randevu.Durum =
+                        RandevuDurum.Tamamlandi;
+
+                    randevu.TamamlanmaTarihi =
+                        DateTime.UtcNow;
+
+                    randevu.DurumDegisiklikTarihi =
+                        DateTime.UtcNow;
+
+                    randevu.IslemNedeni = null;
+                }
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                _logger.LogInformation(
+                    "Randevu {RandevuId} muayene notu kaydedildi. " +
+                    "Kullanıcı: {UserId}, Yeni muayene: {YeniMuayene}",
+                    id,
+                    kullanici.FindFirstValue(
+                        ClaimTypes.NameIdentifier),
+                    yeniMuayene);
+
+                return new(true, null, id);
+            }
+            catch (Exception ex)
+                when (ex is DbUpdateException ||
+                      ex is SqlException)
+            {
+                _logger.LogError(
+                    ex,
+                    "Muayene kaydedilemedi.");
+
+                _context.ChangeTracker.Clear();
+
+                return new(false,
+                    "Muayene kaydedilemedi. Tekrar deneyiniz.",
+                    null);
+            }
+        }
+
+        // Veterinerin yetkili olduğu hastanın geçmişini getir
+        public async Task<HastaGecmisiViewModel?>
+           HastaGecmisiGetirAsync(
+              ClaimsPrincipal kullanici,
+              int hayvanId)
+        {
+            var userId = kullanici.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (kullanici.Identity?.IsAuthenticated != true ||
+                !kullanici.IsInRole("Veteriner") ||
+                string.IsNullOrEmpty(userId))
+            {
+                return null;
+            }
+
+            var veterinerId = await _context.Veterinerler
+                .AsNoTracking()
+                .Where(v =>
+                    v.UserId == userId &&
+                    v.AktifMi)
+                .Select(v => (int?)v.VeterinerId)
+                .FirstOrDefaultAsync();
+
+            if (!veterinerId.HasValue)
+            {
+                return null;
+            }
+
+            // Manuel veya randevu üzerinden hasta yetkisi
+            var hasta = await HastaYetkiServisi
+                .YetkiliHastalar(
+                    _context,
+                    veterinerId.Value)
+                .Include(e => e.HayvanSahibi)
+                .FirstOrDefaultAsync(e =>
+                    e.EvcilHayvanId == hayvanId);
+
+            if (hasta == null)
+            {
+                return null;
+            }
+
+            // Yetki sorgusunu sonraki sorgularda da koru
+            var yetkiliHastaIdleri =
+                HastaYetkiServisi.YetkiliHastalar(
+                        _context,
+                        veterinerId.Value)
+                    .Select(e => e.EvcilHayvanId);
+
+            var muayeneler = await VeterinerRandevulari(kullanici)
+                .Where(r =>
+                    r.EvcilHayvanId == hayvanId &&
+                    r.Durum == RandevuDurum.Tamamlandi &&
+                    yetkiliHastaIdleri.Contains(r.EvcilHayvanId))
+                .OrderByDescending(r => r.BaslangicTarihi)
+                .ToListAsync();
+
+            var asiKayitlari = await _context.AsiKayitlari
+                .AsNoTracking()
+                .Where(a =>
+                    a.EvcilHayvanId == hayvanId &&
+                    a.VeterinerId == veterinerId.Value &&
+                    yetkiliHastaIdleri.Contains(a.EvcilHayvanId))
+                .OrderByDescending(a => a.UygulamaTarihi)
+                .ToListAsync();
+
+            return new HastaGecmisiViewModel
+            {
+                Hasta = hasta,
+
+                Muayeneler = muayeneler,
+
+                AsiKayitlari = asiKayitlari
+            };
+        }
+
+        // Aşı uygulanabilir mi?
+        public static bool AsiUygulanabilirMi(
+          Randevu randevu)
+        {
+            return MuayeneYapilabilirMi(randevu);
+        }
+
+        // Randevuya ait aşı planlarını getir
+        private IQueryable<AsiKaydi> RandevuAsiPlanSorgusu(
+            Randevu randevu)
+        {
+            var yetkiliHastaIdleri =
+                HastaYetkiServisi.YetkiliHastalar(
+                        _context,
+                        randevu.VeterinerId)
+                    .Select(e => e.EvcilHayvanId);
+
+            return _context.AsiKayitlari
+                .AsNoTracking()
+                .Where(a =>
+                    a.EvcilHayvanId == randevu.EvcilHayvanId &&
+                    a.VeterinerId == randevu.VeterinerId &&
+                    yetkiliHastaIdleri.Contains(a.EvcilHayvanId) &&
+                    a.SonrakiAsiTarihi.HasValue &&
+                    !_context.AsiKayitlari.Any(b =>
+                        b.OncekiAsiKaydiId == a.AsiKaydiId));
+        }
+
+        // Randevuya ait aşı planlarını getir
+        public async Task<List<AsiPlanSecenegi>>
+          RandevuAsiPlanlariGetirAsync(
+        ClaimsPrincipal kullanici,
+        int randevuId)
+        {
+            var randevu = await VeterinerRandevulari(kullanici)
+                .FirstOrDefaultAsync(r =>
+                    r.RandevuId == randevuId);
+
+            if (randevu == null ||
+                !AsiUygulanabilirMi(randevu))
+            {
+                return new List<AsiPlanSecenegi>();
+            }
+
+            var bugun =
+                DateOnly.FromDateTime(DateTime.Today);
+
+            var kayitlar = await RandevuAsiPlanSorgusu(randevu)
+                .Where(a => a.UygulamaTarihi < bugun)
+                .OrderBy(a => a.SonrakiAsiTarihi)
+                .ToListAsync();
+
+            return kayitlar.Select(a =>
+                new AsiPlanSecenegi(
+                    a.AsiKaydiId,
+                    a.AsiAdi + " - Planlanan: " +
+                    a.SonrakiAsiTarihi?.ToString("dd.MM.yyyy")))
+                .ToList();
+        }
+
+        // Aşı uygulama işlemi
+        public async Task<RandevuOlusturmaSonucu>
+          RandevuAsiUygulaAsync(
+        ClaimsPrincipal kullanici,
+        int id,
+        RandevuAsiViewModel model)
+        {
+            // MVC dışından gelen istekler için de doğrulama
+            var hatalar = new List<ValidationResult>();
+
+            bool modelGecerli = Validator.TryValidateObject(
+                model,
+                new ValidationContext(model),
+                hatalar,
+                true);
+
+            if (!modelGecerli)
+            {
+                return new(
+                    false,
+                    hatalar.FirstOrDefault()?.ErrorMessage
+                        ?? "Geçersiz aşı bilgileri.",
+                    null);
+            }
+
+            if (!model.UygulamaTarihi.HasValue ||
+                string.IsNullOrWhiteSpace(model.MuayeneNotu))
+            {
+                return new(false,
+                    "Uygulama tarihi ve muayene notu zorunludur.",
+                    null);
+            }
+
+            try
+            {
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable);
+
+                // Giriş yapan veterinere ait randevu
+                var randevu = await VeterinerRandevulari(kullanici)
+                    .AsTracking()
+                    .Include(r => r.EvcilHayvan)
+                    .FirstOrDefaultAsync(r =>
+                        r.RandevuId == id);
+
+                if (randevu == null)
+                {
+                    return new(false,
+                        "Randevu bulunamadı veya yetkiniz yok.",
+                        null);
+                }
+
+                // Eşzamanlı işlem kontrolü
+                if (Convert.ToBase64String(randevu.RowVersion)
+                    != model.RowVersion)
+                {
+                    return new(false,
+                        "Randevu başka bir işlem tarafından değiştirildi. " +
+                        "Sayfayı yeniden açınız.",
+                        null);
+                }
+
+                if (!AsiUygulanabilirMi(randevu))
+                {
+                    return new(false,
+                        "Bu randevu kapsamında aşı uygulanamaz.",
+                        null);
+                }
+
+                // Randevuya daha önce aşı bağlanmış mı?
+                bool asiVarMi = await _context.AsiKayitlari
+                    .AnyAsync(a => a.RandevuId == id);
+
+                if (asiVarMi)
+                {
+                    return new(false,
+                        "Bu randevu için zaten aşı kaydı oluşturulmuş.",
+                        null);
+                }
+
+                var uygulamaTarihi =
+                    model.UygulamaTarihi.Value;
+
+                var bugun =
+                    DateOnly.FromDateTime(DateTime.Today);
+
+                var randevuTarihi =
+                    DateOnly.FromDateTime(
+                        randevu.BaslangicTarihi);
+
+                // Uygulama tarihi kontrolü
+                if (uygulamaTarihi < randevuTarihi ||
+                    uygulamaTarihi > bugun)
+                {
+                    return new(false,
+                        "Aşı tarihi randevu tarihinden önce " +
+                        "veya bugünden sonra olamaz.",
+                        null);
+                }
+
+                if (uygulamaTarihi <
+                    randevu.EvcilHayvan.DogumTarihi)
+                {
+                    return new(false,
+                        "Aşı tarihi hayvanın doğum tarihinden önce olamaz.",
+                        null);
+                }
+
+                if (model.SonrakiAsiTarihi.HasValue &&
+                    model.SonrakiAsiTarihi.Value <= uygulamaTarihi)
+                {
+                    return new(false,
+                        "Sonraki aşı tarihi uygulama tarihinden sonra olmalıdır.",
+                        null);
+                }
+
+                string asiAdi;
+                int? oncekiAsiId = null;
+
+                // Mevcut aşı planını tamamlama
+                if (model.OncekiAsiKaydiId.HasValue)
+                {
+                    var oncekiAsi =
+                        await RandevuAsiPlanSorgusu(randevu)
+                            .FirstOrDefaultAsync(a =>
+                                a.AsiKaydiId ==
+                                model.OncekiAsiKaydiId.Value);
+
+                    if (oncekiAsi == null)
+                    {
+                        return new(false,
+                            "Seçilen aşı planı bulunamadı, " +
+                            "tamamlanmış veya yetkiniz dışında.",
+                            null);
+                    }
+
+                    if (uygulamaTarihi <=
+                        oncekiAsi.UygulamaTarihi)
+                    {
+                        return new(false,
+                            "Yeni uygulama tarihi önceki aşıdan sonra olmalıdır.",
+                            null);
+                    }
+
+                    asiAdi = oncekiAsi.AsiAdi;
+
+                    oncekiAsiId = oncekiAsi.AsiKaydiId;
+                }
+                else
+                {
+                    // İlk defa yapılan aşı
+                    asiAdi = model.AsiAdi?.Trim()
+                        ?? string.Empty;
+
+                    if (string.IsNullOrWhiteSpace(asiAdi) ||
+                        asiAdi.Length > 100)
+                    {
+                        return new(false,
+                            "Geçerli bir aşı adı giriniz.",
+                            null);
+                    }
+                }
+
+                // Yeni aşı kaydı
+                var yeniAsi = new AsiKaydi
+                {
+                    AsiAdi = asiAdi,
+
+                    EvcilHayvanId = randevu.EvcilHayvanId,
+
+                    VeterinerId = randevu.VeterinerId,
+
+                    UygulamaTarihi = uygulamaTarihi,
+
+                    SonrakiAsiTarihi = model.SonrakiAsiTarihi,
+
+                    Aciklama =
+                        string.IsNullOrWhiteSpace(model.Aciklama)
+                            ? null
+                            : model.Aciklama.Trim(),
+
+                    OncekiAsiKaydiId = oncekiAsiId,
+
+                    RandevuId = randevu.RandevuId,
+
+                    KayitTarihi = DateTime.UtcNow
+                };
+
+                _context.AsiKayitlari.Add(yeniAsi);
+
+                // Randevuyu tamamla
+                var simdi = DateTime.UtcNow;
+
+                randevu.MuayeneNotu =
+                    model.MuayeneNotu.Trim();
+
+                randevu.Durum =
+                    RandevuDurum.Tamamlandi;
+
+                randevu.TamamlanmaTarihi = simdi;
+
+                randevu.DurumDegisiklikTarihi = simdi;
+
+                randevu.IslemNedeni = null;
+
+                // İki işlem birlikte kaydedilir
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                _logger.LogInformation(
+                    "Randevu {RandevuId} kapsamında " +
+                    "{AsiKaydiId} numaralı aşı oluşturuldu.",
+                    id,
+                    yeniAsi.AsiKaydiId);
+
+                return new(true, null, id);
+            }
+            catch (Exception ex)
+                when (ex is DbUpdateException ||
+                      ex is SqlException)
+            {
+                _logger.LogError(
+                    ex,
+                    "Randevu aşı entegrasyonu başarısız.");
+
+                _context.ChangeTracker.Clear();
+
+                return new(false,
+                    "Aşı ve randevu kaydedilemedi. " +
+                    "Bilgileri kontrol ederek tekrar deneyiniz.",
+                    null);
+            }
+        }
+
+        public IQueryable<Randevu> AdminRandevulari(
+            ClaimsPrincipal kullanici)
+        {
+            return YonetimSorgusu(
+                kullanici,
+                "Admin");
+        }
+
+        public static bool AdminSilinebilirMi(
+             Randevu randevu)
+        {
+            return
+                (randevu.Durum == RandevuDurum.Reddedildi ||
+                 randevu.Durum == RandevuDurum.IptalEdildi)
+
+                && randevu.AsiKaydi == null
+
+                && randevu.TamamlanmaTarihi == null
+
+                && string.IsNullOrWhiteSpace(
+                    randevu.MuayeneNotu);
+        }
+
+        public async Task<RandevuOlusturmaSonucu>
+           AdminRandevuSilAsync(
+               ClaimsPrincipal kullanici,
+               int id,
+               string? rowVersion)
+        {
+            if (kullanici.Identity?.IsAuthenticated != true ||
+                !kullanici.IsInRole("Admin"))
+            {
+                return new(false,
+                    "Randevu silme yetkiniz bulunmuyor.",
+                    null);
+            }
+
+            try
+            {
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable);
+
+                var randevu = await AdminRandevulari(kullanici)
+                    .AsTracking()
+                    .FirstOrDefaultAsync(r =>
+                        r.RandevuId == id);
+
+                if (randevu == null)
+                {
+                    return new(false,
+                        "Randevu bulunamadı.",
+                        null);
+                }
+
+                // Eşzamanlı işlem kontrolü
+                if (Convert.ToBase64String(randevu.RowVersion)
+                    != rowVersion)
+                {
+                    return new(false,
+                        "Randevu bilgileri değişmiş. " +
+                        "Silme ekranını yeniden açınız.",
+                        null);
+                }
+
+                if (!AdminSilinebilirMi(randevu))
+                {
+                    return new(false,
+                        "Bu randevu silinemez.",
+                        null);
+                }
+
+                // İlişkili aşı kayıtlarını kontrol et
+                bool asiKaydiVar = await _context.AsiKayitlari
+                    .AnyAsync(a => a.RandevuId == id);
+
+                if (asiKaydiVar)
+                {
+                    return new(false,
+                        "Aşı kaydı bulunan randevu silinemez.",
+                        null);
+                }
+
+                _context.Randevular.Remove(randevu);
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                _logger.LogInformation(
+                    "Randevu {RandevuId}, Admin {UserId} " +
+                    "tarafından silindi.",
+                    id,
+                    kullanici.FindFirstValue(
+                        ClaimTypes.NameIdentifier));
+
+                return new(true, null, id);
+            }
+            catch (Exception ex)
+                when (ex is DbUpdateException ||
+                      ex is SqlException)
+            {
+                _logger.LogError(
+                    ex,
+                    "Randevu silinemedi.");
+
+                _context.ChangeTracker.Clear();
+
+                return new(false,
+                    "Randevu silinemedi. " +
+                    "İlişkili kayıtları kontrol ediniz.",
+                    null);
+            }
+        }
+
     }
 }

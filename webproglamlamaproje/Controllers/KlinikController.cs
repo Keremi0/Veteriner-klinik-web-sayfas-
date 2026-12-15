@@ -144,6 +144,8 @@ public class KlinikController : Controller
             return NotFound();
         }
 
+
+
         bool hizmetVar = await _context.Hizmetler
             .AnyAsync(h => h.KlinikId == klinikid);
 

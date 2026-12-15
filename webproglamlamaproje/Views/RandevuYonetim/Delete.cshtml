@@ -1,0 +1,164 @@
+﻿@model webproglamlamaproje.Models.Randevu
+
+@{
+    ViewData["Title"] = "Randevuyu Sil";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm rounded-4">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center">
+
+                        <div style="font-size:65px;">
+                            ⚠️
+                        </div>
+
+                        <h2 class="fw-bold text-danger mt-3">
+                            Randevuyu Sil
+                        </h2>
+
+                        <p class="text-muted">
+                            Bu randevuyu kalıcı olarak silmek
+                            istediğinizden emin misiniz?
+                        </p>
+
+                    </div>
+
+                    @if (TempData["Hata"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            @TempData["Hata"]
+                        </div>
+                    }
+
+                    <div class="alert alert-danger">
+
+                        <strong>Dikkat!</strong>
+
+                        Bu işlem geri alınamaz.
+
+                    </div>
+
+                    <div class="border rounded-3 p-4 my-4">
+
+                        <dl class="row mb-0">
+
+                            <dt class="col-sm-5">Randevu No</dt>
+
+                            <dd class="col-sm-7">
+                                #@Model.RandevuId
+                            </dd>
+
+                            <dt class="col-sm-5">Hasta</dt>
+
+                            <dd class="col-sm-7">
+                                @Model.EvcilHayvan.Ad
+                            </dd>
+
+                            <dt class="col-sm-5">Hayvan Sahibi</dt>
+
+                            <dd class="col-sm-7">
+                                @Model.EvcilHayvan.HayvanSahibi.Ad
+                                @Model.EvcilHayvan.HayvanSahibi.Soyad
+                            </dd>
+
+                            <dt class="col-sm-5">Veteriner</dt>
+
+                            <dd class="col-sm-7">
+                                @Model.Veteriner.Ad
+                                @Model.Veteriner.Soyad
+                            </dd>
+
+                            <dt class="col-sm-5">Hizmet</dt>
+
+                            <dd class="col-sm-7">
+                                @Model.HizmetAdi
+                            </dd>
+
+                            <dt class="col-sm-5">Randevu Tarihi</dt>
+
+                            <dd class="col-sm-7">
+                                @Model.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")
+                            </dd>
+
+                            <dt class="col-sm-5">Durum</dt>
+
+                            <dd class="col-sm-7">
+
+                                @await Html.PartialAsync(
+                                    "_RandevuDurumRozeti",
+                                    Model.Durum)
+
+                            </dd>
+
+                        </dl>
+
+                    </div>
+
+                    <form asp-controller="RandevuYonetim"
+                          asp-action="Delete"
+                          asp-route-id="@Model.RandevuId"
+                          method="post">
+
+                        <input type="hidden"
+                               name="rowVersion"
+                               value="@Convert.ToBase64String(Model.RowVersion)" />
+
+                        <div class="form-check mb-4">
+
+                            <input type="checkbox"
+                                   id="onay"
+                                   name="onay"
+                                   value="true"
+                                   class="form-check-input"
+                                   required />
+
+                            <label for="onay"
+                                   class="form-check-label">
+
+                                Bu randevunun kalıcı olarak
+                                silinmesini onaylıyorum.
+
+                            </label>
+
+                        </div>
+
+                        <div class="d-flex justify-content-center
+                            flex-wrap gap-2">
+
+                            <a asp-controller="RandevuYonetim"
+                               asp-action="Details"
+                               asp-route-id="@Model.RandevuId"
+                               class="btn btn-outline-secondary">
+
+                                Vazgeç
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+
+                                Evet, Randevuyu Sil
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

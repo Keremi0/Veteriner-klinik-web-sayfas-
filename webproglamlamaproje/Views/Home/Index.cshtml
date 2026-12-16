@@ -1,8 +1,90 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var girisYapildi = User.Identity?.IsAuthenticated == true;
+    var panel = User.IsInRole("Admin") ? "Admin" :
+                User.IsInRole("Veteriner") ? "Veteriner" :
+                User.IsInRole("Member") ? "Member" : null;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<link rel="stylesheet" href="~/css/clinic-public.css" asp-append-version="true" />
+
+<div class="vk-home">
+    <section class="vk-hero" aria-labelledby="vk-home-title">
+        <div class="vk-hero-copy">
+            <span class="vk-eyebrow"><span class="vk-dot"></span> DİJİTAL VETERİNER KLİNİĞİ</span>
+            <h1 id="vk-home-title">Dostunuzun sağlığı,<br /> <span>tek bir yerde.</span></h1>
+            <p class="vk-lead">Evcil hayvanlarınızın randevularını, aşı takvimini ve muayene geçmişini tek bir güvenli hesap üzerinden takip edin.</p>
+            <div class="vk-actions">
+                @if (girisYapildi && panel != null)
+                {
+                    <a asp-area="" asp-controller="@panel" asp-action="Index" class="vk-btn vk-btn-primary">Panelime git <span aria-hidden="true">→</span></a>
+                    @if (User.IsInRole("Member"))
+                    {
+                        <a asp-area="" asp-controller="Randevu" asp-action="Create" class="vk-btn vk-btn-outline">Randevu al</a>
+                    }
+                }
+                else if (!girisYapildi)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login" class="vk-btn vk-btn-primary">Giriş yap <span aria-hidden="true">→</span></a>
+                    <a asp-area="Identity" asp-page="/Account/Register" class="vk-btn vk-btn-outline">Hesap oluştur</a>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Manage/Index" class="vk-btn vk-btn-primary">Hesabım</a>
+                }
+            </div>
+            <div class="vk-hero-note"><span class="vk-dot"></span> Randevu · Aşı takibi · Muayene geçmişi</div>
+        </div>
+        <div class="vk-hero-art" aria-hidden="true">
+            <div class="vk-orbit vk-orbit-one"></div><div class="vk-orbit vk-orbit-two"></div>
+            <div class="vk-art-center">
+                <svg viewBox="0 0 128 128" fill="none" focusable="false">
+                    <path d="M64 108C43 92 18 76 18 48c0-15 11-27 26-27 9 0 16 4 20 11 5-7 12-11 21-11 15 0 25 12 25 27 0 28-25 44-46 60Z" fill="currentColor" opacity=".16"/>
+                    <ellipse cx="45" cy="47" rx="9" ry="12" transform="rotate(-25 45 47)" fill="currentColor"/>
+                    <ellipse cx="60" cy="36" rx="8" ry="12" transform="rotate(-8 60 36)" fill="currentColor"/>
+                    <ellipse cx="78" cy="39" rx="8" ry="12" transform="rotate(18 78 39)" fill="currentColor"/>
+                    <ellipse cx="91" cy="54" rx="8" ry="11" transform="rotate(30 91 54)" fill="currentColor"/>
+                    <path d="M43 76c0-8 12-22 22-22s22 14 22 22c0 8-6 12-12 12-4 0-7-3-10-3s-7 3-10 3c-7 0-12-4-12-12Z" fill="currentColor"/>
+                </svg>
+                <strong>Sağlık takibi</strong><small>Dostunuz için her adımda</small>
+            </div>
+            <div class="vk-float vk-float-top"><span class="vk-float-icon">✓</span><div><strong>Aşı takvimi</strong><small>Planlı takip</small></div></div>
+            <div class="vk-float vk-float-bottom"><span class="vk-float-icon">+</span><div><strong>Randevu yönetimi</strong><small>Kolay erişim</small></div></div>
+        </div>
+    </section>
+
+    <section class="vk-section" aria-labelledby="vk-features-title">
+        <span class="vk-kicker">SİSTEM ÖZELLİKLERİ</span>
+        <h2 id="vk-features-title">Dostunuz için ihtiyacınız olan her şey</h2>
+        <p class="vk-muted">Klinik işlemlerinizi dijital ortamda kolayca yönetin.</p>
+        <div class="vk-grid">
+            <article class="vk-feature">
+                <span class="vk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 5 2 2 5-5"/></svg></span>
+                <h3>Online randevu</h3><p>Kliniği, hizmeti ve uygun veterineri seçerek randevu oluşturun.</p>
+            </article>
+            <article class="vk-feature">
+                <span class="vk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 3 7 7m-2-9 4 4M17 6l-9 9m-1-4 6 6-4 4-6-6 4-4ZM3 21l-1 1m11-9 2 2"/></svg></span>
+                <h3>Aşı takvimi</h3><p>Geçmiş aşıları, yaklaşan dozları ve gecikmiş aşı planlarını görüntüleyin.</p>
+            </article>
+            <article class="vk-feature">
+                <span class="vk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="white"/><path d="M9 11h6m-6 4h6m-6 4h4"/></svg></span>
+                <h3>Muayene geçmişi</h3><p>Tamamlanan muayeneleri ve veterinerinizin paylaştığı notları inceleyin.</p>
+            </article>
+            <article class="vk-feature">
+                <span class="vk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8 12 3 3 5-6"/></svg></span>
+                <h3>Kişisel hesabınız</h3><p>Evcil hayvanlarınızın kayıtlarını size özel üye panelinden yönetin.</p>
+            </article>
+        </div>
+    </section>
+    <section class="vk-bottom">
+        <div><span class="vk-kicker">KOLAY ERİŞİM</span><h2>Sağlık takibini bugün başlatın.</h2><p>Randevularınız ve sağlık kayıtlarınız aynı sistemde.</p></div>
+        @if (girisYapildi && panel != null)
+        {
+            <a asp-area="" asp-controller="@panel" asp-action="Index" class="vk-btn vk-btn-primary">Panelime git →</a>
+        }
+        else if (!girisYapildi)
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="vk-btn vk-btn-primary">Hesap oluştur →</a>
+        }
+    </section>
 </div>

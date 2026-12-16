@@ -362,119 +362,118 @@
 
     </div>
 
-    
+    <!-- Hasta ve randevu yönetimi -->
+    <h5 class="fw-bold mb-3">Yönetim Alanları</h5>
 
-        <div class="col-md-6 col-lg-4">
+    <div class="row g-3 mb-4">
 
+        <!-- Aşı yönetimi -->
+        <div class="col-md-6 col-xl-4">
             <div class="card border-0 shadow-sm h-100">
-
                 <div class="card-body p-4 d-flex flex-column">
 
-                    <div class="rounded-3 d-inline-flex
-                        align-items-center justify-content-center mb-3"
-                         style="width:55px;height:55px;
-                        background:#ccfbf1;
-                        font-size:27px;">
-
+                    <div class="rounded-3 d-flex align-items-center justify-content-center mb-3"
+                         style="width:55px;height:55px;background:#ccfbf1;font-size:27px;">
                         💉
-
                     </div>
 
-                    <h5 class="fw-bold">
-                        Aşı Yönetimi
-                    </h5>
+                    <h5 class="fw-bold">Aşı Yönetimi</h5>
 
                     <p class="text-muted flex-grow-1">
-                        Hastalarınızın aşı kayıtlarını oluşturun
-                        ve aşı geçmişlerini yönetin.
+                        Hastalarınızın aşı kayıtlarını oluşturun,
+                        aşı planlarını tamamlayın ve aşı geçmişlerini yönetin.
                     </p>
 
-                    <a asp-controller="AsiKaydi"
-                       asp-action="Index"
-                       class="btn btn-success mb-2"
-                       style="background:#0f766e;border-color:#0f766e;">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="AsiKaydi"
+                           asp-action="Index"
+                           class="btn btn-success"
+                           style="background:#0f766e;border-color:#0f766e;">
+                            Aşı Kayıtlarımı Görüntüle
+                        </a>
 
-                        Aşı Kayıtlarımı Görüntüle
-
-                    </a>
-
-                    <a asp-controller="AsiKaydi"
-                       asp-action="Create"
-                       class="btn btn-outline-success">
-
-                        + Yeni Aşı Kaydı
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Veteriner Randevu Yönetimi -->
-        <div class="col-md-6 col-xl-4">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body p-4">
-
-                    <div class="rounded-3 d-flex
-                        align-items-center
-                        justify-content-center"
-                         style="width:55px;height:55px;
-                        background:#ccfbf1;font-size:30px;">
-
-                        📅
-
+                        <a asp-controller="AsiKaydi"
+                           asp-action="Create"
+                           class="btn btn-outline-success">
+                            + Yeni Aşı Kaydı
+                        </a>
                     </div>
 
-                    <h5 class="fw-bold mt-3">
-                        Randevu Yönetimi
-                    </h5>
-
-                    <p class="text-muted">
-
-                        Hastalarınızın randevularını görüntüleyin,
-                        onaylayın, reddedin ve yönetin.
-
-                    </p>
-
-                    <a asp-controller="VeterinerRandevu"
-                       asp-action="Index"
-                       class="btn btn-success">
-
-                        Randevuları Yönet →
-
-                    </a>
-
                 </div>
-
             </div>
-
         </div>
 
-    
-    
+        <!-- Randevu yönetimi -->
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column">
 
+                    <div class="rounded-3 d-flex align-items-center justify-content-center mb-3"
+                         style="width:55px;height:55px;background:#ccfbf1;font-size:27px;">
+                        📅
+                    </div>
 
-    <!-- Gelecek modüller -->
-    <h5 class="fw-bold mb-3">Diğer Yönetim Alanları</h5>
+                    <h5 class="fw-bold">Randevu Yönetimi</h5>
 
-    <div class="row g-3">
-
-        
-
-        <div class="col-md-6">
-            <div class="card bg-light h-100">
-                <div class="card-body p-4">
-                    <h5>🩺 Hasta ve Muayene Kayıtları</h5>
-                    <p class="text-muted">
-                        Muayene sonuçlarını ve hasta geçmişini yönetin.
+                    <p class="text-muted flex-grow-1">
+                        Randevularınızı görüntüleyin, onaylayın,
+                        reddedin veya iptal edin.
                     </p>
-                    <span class="badge bg-secondary">
-                        Yakında
-                    </span>
+
+                    <div class="d-grid gap-2">
+                        <a asp-controller="VeterinerRandevu"
+                           asp-action="Index"
+                           class="btn btn-success"
+                           style="background:#0f766e;border-color:#0f766e;">
+                            Randevuları Yönet →
+                        </a>
+
+                        <a asp-controller="VeterinerRandevu"
+                           asp-action="Index"
+                           asp-route-durum="0"
+                           class="btn btn-outline-success">
+                            Bekleyen Randevular
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Hasta ve muayene kayıtları -->
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column">
+
+                    <div class="rounded-3 d-flex align-items-center justify-content-center mb-3"
+                         style="width:55px;height:55px;background:#ccfbf1;font-size:27px;">
+                        🩺
+                    </div>
+
+                    <h5 class="fw-bold">Hasta ve Muayene Kayıtları</h5>
+
+                    <p class="text-muted flex-grow-1">
+                        Onaylanmış randevularda muayene veya aşı uygulaması yapın.
+                        Tamamlanan muayeneleri ve hasta geçmişini inceleyin.
+                    </p>
+
+                    <div class="d-grid gap-2">
+                        <a asp-controller="VeterinerRandevu"
+                           asp-action="Index"
+                           asp-route-durum="1"
+                           class="btn btn-success"
+                           style="background:#0f766e;border-color:#0f766e;">
+                            Onaylanan Randevular
+                        </a>
+
+                        <a asp-controller="VeterinerRandevu"
+                           asp-action="Index"
+                           asp-route-durum="4"
+                           class="btn btn-outline-success">
+                            Tamamlanan Muayeneler
+                        </a>
+                    </div>
+
                 </div>
             </div>
         </div>

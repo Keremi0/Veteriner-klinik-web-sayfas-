@@ -61,13 +61,7 @@ namespace webproglamlamaproje.Controllers
         // Kullanıcının kendi hayvanlarına ait aşı kayıtları
         private IQueryable<AsiKaydi> KendiAsiKayitlarim()
         {
-            var userId = _userManager.GetUserId(User);
-
-            return _context.AsiKayitlari
-                .AsNoTracking()
-                .Where(a =>
-                    userId != null &&
-                    a.EvcilHayvan.HayvanSahibi.UserId == userId);
+            return _asiTakipServisi.UyeAsiSorgusu(User);
         }
 
         // Aşı geçmişini listele ve filtrele

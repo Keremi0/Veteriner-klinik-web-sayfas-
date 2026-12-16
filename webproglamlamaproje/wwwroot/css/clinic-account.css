@@ -1,0 +1,57 @@
+/* Klinik Sakarya — kayıt ve Identity hesap sayfaları. */
+.ks-register .vk-login-shell { min-height: 650px; }
+.ks-register .vk-login-inner { max-width: 420px; }
+.ks-manage {
+    --ka-dark: #134e4a;
+    --ka-green: #0f766e;
+    --ka-ink: #163632;
+    --ka-muted: #526963;
+    --ka-line: #dbe8e3;
+    --ka-mint: #e7f7ef;
+    color: var(--ka-ink);
+    max-width: 1200px;
+    margin: 2rem auto;
+}
+.ks-manage-banner {
+    background: linear-gradient(120deg,#134e4a,#0f766e);
+    color: #fff;
+    padding: clamp(1.5rem,4vw,2.75rem);
+    border-radius: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.ks-manage-kicker { color:#ccfbf1; font-size:.75rem; font-weight:700; letter-spacing:.11em; }
+.ks-manage-banner h1 { font-weight:800; letter-spacing:-.035em; font-size:clamp(1.8rem,4vw,2.6rem); margin:.6rem 0; }
+.ks-manage-banner p { color:#dcf7ef; margin:0; line-height:1.6; }
+.ks-manage-mark { display:grid; place-items:center; width:76px; height:76px; flex:0 0 76px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:20px; color:#ccfbf1; }
+.ks-manage-mark svg { width:42px; height:42px; }
+.ks-manage-grid { display:grid; grid-template-columns:minmax(235px, .85fr) minmax(0,2.3fr); gap:1.25rem; align-items:start; }
+.ks-manage-sidebar, .ks-manage-content { background:#fff; border:1px solid var(--ka-line); border-radius:18px; padding:clamp(1.25rem,3vw,2rem); box-shadow:0 8px 25px rgba(19,78,74,.05); min-width:0; }
+.ks-manage-sidebar h2 { font-size:1rem; font-weight:750; margin:0 0 .35rem; }
+.ks-manage-sidebar p { color:var(--ka-muted); font-size:.85rem; margin-bottom:1.25rem; }
+.ks-manage-sidebar .nav { gap:.35rem; }
+.ks-manage-sidebar .nav-link { color:var(--ka-dark); padding:.8rem .9rem; font-size:.92rem; font-weight:600; border-radius:10px; overflow-wrap:anywhere; }
+.ks-manage-sidebar .nav-link:hover { background:var(--ka-mint); }
+.ks-manage-sidebar .nav-link.active { background:var(--ka-green); color:#fff; }
+.ks-manage-content { min-height:350px; overflow-wrap:anywhere; }
+.ks-manage-content :is(h2,h3,h4) { font-weight:750; letter-spacing:-.02em; margin-bottom:1.2rem; }
+.ks-manage-content h3 { font-size:1.4rem; }
+.ks-manage-content .form-control { border-radius:9px; border-color:#cdded6; }
+.ks-manage-content .form-control:focus { border-color:var(--ka-green); box-shadow:0 0 0 .2rem rgba(15,118,110,.12); }
+.ks-manage-content .btn-primary { background:var(--ka-green); border-color:var(--ka-green); }
+.ks-manage-content .btn-primary:hover { background:var(--ka-dark); border-color:var(--ka-dark); }
+.ks-manage-content .btn { border-radius:9px; font-weight:600; }
+.ks-manage-content a:not(.btn) { color:var(--ka-green); }
+.ks-manage-content .alert { border-radius:10px; }
+.ks-manage-content .validation-summary-valid { display:none; }
+.ks-manage :is(a,button,input):focus-visible { outline:3px solid #54bda4; outline-offset:3px; }
+@media (max-width:767px) {
+    .ks-register .vk-login-shell { min-height:auto; }
+    .ks-manage { margin:1rem auto; }
+    .ks-manage-grid { grid-template-columns:1fr; }
+    .ks-manage-mark { display:none; }
+    .ks-manage-content { min-height:0; }
+}

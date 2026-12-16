@@ -1,0 +1,267 @@
+﻿@using webproglamlamaproje.Services
+
+@{
+    ViewData["Title"] = "MCP Yönetimi";
+
+    var ornekTarih = RandevuServisi.Simdi()
+        .AddDays(1)
+        .ToString("yyyy-MM-dd");
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>ÜYE PANELİ / MCP ENTEGRASYONU</small>
+
+        <h2 class="fw-bold mt-3">
+            MCP Yönetimi
+        </h2>
+
+        <p class="mb-0">
+            MCP sunucusuna bağlanın ve araçları test edin.
+        </p>
+
+    </div>
+
+    <div id="mcpPanel"
+         data-mcp-url="@Url.Content("~/mcp")"
+         data-ornek-tarih="@ornekTarih">
+
+        <div class="row g-4">
+
+            <!-- Kontrol Paneli -->
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold">
+                            Sunucu Bağlantısı
+                        </h5>
+
+                        <p class="text-muted">
+                            Streamable HTTP
+                        </p>
+
+                        <div class="alert alert-secondary"
+                             id="baglantiDurumu">
+
+                            Bağlantı kurulmadı.
+
+                        </div>
+
+                        <form id="mcpTokenForm"
+                              asp-controller="Mcp"
+                              asp-action="TokenOlustur"
+                              method="post">
+
+                            <button type="submit"
+                                    id="baglanBtn"
+                                    class="btn btn-success w-100">
+
+                                MCP Sunucusuna Bağlan
+
+                            </button>
+
+                        </form>
+
+                        <button type="button"
+                                id="listeleBtn"
+                                class="btn btn-outline-success w-100 mt-2"
+                                disabled>
+
+                            Araçları Listele
+
+                        </button>
+
+                        <hr />
+
+                        <h5 class="fw-bold">
+                            MCP Araçları
+                        </h5>
+
+                        <div class="mb-3 mt-3">
+
+                            <label for="aracSecimi"
+                                   class="form-label">
+                                Araç Seçiniz
+                            </label>
+
+                            <select id="aracSecimi"
+                                    class="form-select">
+
+                                <option value="asi_takvimi">
+                                    Aşı Takvimi
+                                </option>
+
+                                <option value="uygun_saatler">
+                                    Uygun Saatler
+                                </option>
+
+                                <option value="randevu_olustur">
+                                    Randevu Oluştur
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="parametreler"
+                                   class="form-label">
+
+                                JSON Parametreleri
+
+                            </label>
+
+                            <textarea id="parametreler"
+                                      class="form-control font-monospace"
+                                      rows="12"
+                                      spellcheck="false"></textarea>
+
+                        </div>
+
+                        <button type="button"
+                                id="calistirBtn"
+                                class="btn btn-success w-100"
+                                disabled>
+
+                            MCP Aracını Çalıştır
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Sonuç Paneli -->
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-4">
+                            MCP İstek Bilgileri
+                        </h5>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+
+                                <small class="text-muted">
+                                    HTTP Durumu
+                                </small>
+
+                                <h5 id="httpDurumu"
+                                    class="fw-bold mt-2">
+
+                                    —
+
+                                </h5>
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <small class="text-muted">
+                                    İşlem Süresi
+                                </small>
+
+                                <h5 id="islemSuresi"
+                                    class="fw-bold mt-2">
+
+                                    —
+
+                                </h5>
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <small class="text-muted">
+                                    MCP Metodu
+                                </small>
+
+                                <h5 id="mcpMetodu"
+                                    class="fw-bold mt-2">
+
+                                    —
+
+                                </h5>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold">
+                            MCP Request
+                        </h5>
+
+                        <pre id="mcpIstek"
+                             class="rounded-3 p-3"
+                             style="background:#0f172a;
+                                    color:#93c5fd;
+                                    max-height:350px;
+                                    overflow:auto;">Henüz istek gönderilmedi.</pre>
+
+                    </div>
+
+                </div>
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold">
+                            MCP Response
+                        </h5>
+
+                        <pre id="mcpSonuc"
+                             class="rounded-3 p-4 mb-0"
+                             style="background:#0f172a;
+                                    color:#86efac;
+                                    min-height:300px;
+                                    max-height:600px;
+                                    overflow:auto;">Henüz işlem yapılmadı.</pre>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="Member"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Üye Paneline Dön
+
+    </a>
+
+</div>
+
+@section Scripts {
+
+    <script src="~/js/mcp-test.js"
+            asp-append-version="true"></script>
+
+}

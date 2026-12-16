@@ -1,0 +1,293 @@
+﻿@{
+    ViewData["Title"] = "REST API Yönetimi";
+}
+
+<div class="container py-4">
+
+    <div class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background:linear-gradient(120deg,#134e4a,#0f766e);">
+
+        <small>ADMIN PANELİ / REST API</small>
+
+        <h2 class="fw-bold mt-3">
+            REST API Yönetimi
+        </h2>
+
+        <p class="mb-0" style="color:#ccfbf1;">
+            API servislerini çalıştırın, filtreleyin
+            ve sunucu cevaplarını inceleyin.
+        </p>
+
+    </div>
+
+    <div id="apiTestPanel"
+         data-api-url="@Url.Content("~/api/admin/randevular")">
+
+        <div class="row g-4">
+
+            <!-- API Kontrol Paneli -->
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-4">
+                            API İşlemleri
+                        </h5>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Klinik
+                            </label>
+
+                            <select id="klinikId"
+                                    asp-items="ViewBag.Klinikler"
+                                    class="form-select">
+
+                                <option value="">
+                                    Tüm Klinikler
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Veteriner
+                            </label>
+
+                            <select id="veterinerId"
+                                    asp-items="ViewBag.Veterinerler"
+                                    class="form-select">
+
+                                <option value="">
+                                    Tüm Veterinerler
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Randevu Durumu
+                            </label>
+
+                            <select id="durum"
+                                    class="form-select">
+
+                                <option value="">Tümü</option>
+                                <option value="0">Bekliyor</option>
+                                <option value="1">Onaylandı</option>
+                                <option value="2">Reddedildi</option>
+                                <option value="3">İptal Edildi</option>
+                                <option value="4">Tamamlandı</option>
+
+                            </select>
+
+                        </div>
+
+                        <button type="button"
+                                id="listeleBtn"
+                                class="btn btn-success w-100">
+
+                            GET - Randevuları Listele
+
+                        </button>
+
+                        <hr />
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Randevu ID
+                            </label>
+
+                            <input type="number"
+                                   id="randevuId"
+                                   class="form-control"
+                                   placeholder="Randevu numarası" />
+
+                        </div>
+
+                        <button type="button"
+                                id="detayBtn"
+                                class="btn btn-outline-success w-100">
+
+                            GET - Randevu Sorgula
+
+                        </button>
+
+                        <hr />
+
+                        <h6 class="fw-bold">
+                            HTTP Durum Kodu Testleri
+                        </h6>
+
+                        <div class="d-grid gap-2 mt-3">
+
+                            <button type="button"
+                                    id="test200"
+                                    class="btn btn-outline-success">
+
+                                200 OK Testi
+
+                            </button>
+
+                            <button type="button"
+                                    id="test400"
+                                    class="btn btn-outline-warning">
+
+                                400 Bad Request Testi
+
+                            </button>
+
+                            <button type="button"
+                                    id="test404"
+                                    class="btn btn-outline-danger">
+
+                                404 Not Found Testi
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- API Sonuç Paneli -->
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-3">
+                            API İstek Bilgileri
+                        </h5>
+
+                        <small class="text-muted">
+                            Endpoint
+                        </small>
+
+                        <div class="bg-light rounded p-3 mt-2 mb-3">
+
+                            <span class="badge bg-success">
+                                GET
+                            </span>
+
+                            <code id="apiAdres"
+                                  class="text-break">
+
+                                Henüz istek gönderilmedi.
+
+                            </code>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+
+                                <small class="text-muted">
+                                    HTTP Durumu
+                                </small>
+
+                                <h5 id="durumKodu"
+                                    class="fw-bold mt-2">
+                                    —
+                                </h5>
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <small class="text-muted">
+                                    İstek Süresi
+                                </small>
+
+                                <h5 id="istekSuresi"
+                                    class="fw-bold mt-2">
+                                    —
+                                </h5>
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <small class="text-muted">
+                                    Kayıt Sayısı
+                                </small>
+
+                                <h5 id="kayitSayisi"
+                                    class="fw-bold mt-2">
+                                    —
+                                </h5>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center mb-3">
+
+                            <h5 class="fw-bold mb-0">
+                                JSON Response
+                            </h5>
+
+                            <span class="badge bg-secondary">
+                                application/json
+                            </span>
+
+                        </div>
+
+                        <pre id="jsonSonuc"
+                             class="rounded-3 p-4 mb-0"
+                             style="background:#0f172a;
+                                    color:#86efac;
+                                    min-height:400px;
+                                    max-height:650px;
+                                    overflow:auto;">Henüz API isteği gönderilmedi.</pre>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-4">
+
+        ← Admin Paneline Dön
+
+    </a>
+
+</div>
+
+@section Scripts {
+
+    <script src="~/js/api-test.js"
+            asp-append-version="true"></script>
+
+}

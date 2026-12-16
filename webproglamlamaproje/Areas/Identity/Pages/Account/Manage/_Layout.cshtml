@@ -1,29 +1,35 @@
 @{
-    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout !=  null)
-    {
-        Layout = parentLayout.ToString();
-    }
-    else
-    {
-        Layout = "/Areas/Identity/Pages/_Layout.cshtml";
-    }
+    Layout = ViewData["ParentLayout"] as string ?? "/Views/Shared/_Layout.cshtml";
 }
 
-<h1>Manage your account</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/clinic-account.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+}
 
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
-    <div class="row">
-        <div class="col-md-3">
+<div class="ks-manage">
+    <header class="ks-manage-banner">
+        <div>
+            <span class="ks-manage-kicker">KLİNİK SAKARYA / HESABIM</span>
+            <h1>Hesap ayarları</h1>
+            <p>Profilinizi, giriş bilgilerinizi ve güvenlik seçeneklerinizi yönetin.</p>
+        </div>
+        <div class="ks-manage-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>
+        </div>
+    </header>
+    <div class="ks-manage-grid">
+        <aside class="ks-manage-sidebar" aria-label="Hesap menüsü">
+            <h2>Hesap yönetimi</h2>
+            <p>Bir ayar seçin.</p>
             <partial name="_ManageNav" />
-        </div>
-        <div class="col-md-9">
+        </aside>
+        <section class="ks-manage-content" aria-label="Hesap ayarları içeriği">
             @RenderBody()
-        </div>
+        </section>
     </div>
 </div>
 
 @section Scripts {
-    @RenderSection("Scripts", required: false)
+    @await RenderSectionAsync("Scripts", required: false)
 }

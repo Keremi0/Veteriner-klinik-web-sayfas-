@@ -1,15 +1,32 @@
+@using Microsoft.AspNetCore.Identity
 @inject SignInManager<IdentityUser> SignInManager
 @{
-    var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+    var aktifSayfa = ViewData["ActivePage"] as string;
+    var yol = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    aktifSayfa ??= yol.Substring(yol.LastIndexOf('/') + 1);
+    var hariciGirisVar = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+    var menuler = new (string Sayfa, string Baslik)[]
+    {
+        ("Index", "Profil"),
+        ("Email", "E-posta adresi"),
+        ("ChangePassword", "Şifre değiştir"),
+        ("ExternalLogins", "Harici girişler"),
+        ("TwoFactorAuthentication", "İki faktörlü doğrulama"),
+        ("PersonalData", "Kişisel veriler")
+    };
 }
 <ul class="nav nav-pills flex-column">
-    <li class="nav-item"><a class="nav-link @ManageNavPages.IndexNavClass(ViewContext)" id="profile" asp-page="./Index">Profile</a></li>
-    <li class="nav-item"><a class="nav-link @ManageNavPages.EmailNavClass(ViewContext)" id="email" asp-page="./Email">Email</a></li>
-    <li class="nav-item"><a class="nav-link @ManageNavPages.ChangePasswordNavClass(ViewContext)" id="change-password" asp-page="./ChangePassword">Password</a></li>
-    @if (hasExternalLogins)
+    @foreach (var menu in menuler)
     {
-        <li id="external-logins" class="nav-item"><a id="external-login" class="nav-link @ManageNavPages.ExternalLoginsNavClass(ViewContext)" asp-page="./ExternalLogins">External logins</a></li>
+        if (menu.Sayfa == "ExternalLogins" && !hariciGirisVar)
+        {
+            continue;
+        }
+        var aktif = string.Equals(aktifSayfa, menu.Sayfa, StringComparison.OrdinalIgnoreCase);
+        <li class="nav-item">
+            <a class="nav-link @(aktif ? "active" : "")"
+               aria-current="@(aktif ? "page" : null)"
+               asp-area="Identity" asp-page="@("/Account/Manage/" + menu.Sayfa)">@menu.Baslik</a>
+        </li>
     }
-    <li class="nav-item"><a class="nav-link @ManageNavPages.TwoFactorAuthenticationNavClass(ViewContext)" id="two-factor" asp-page="./TwoFactorAuthentication">Two-factor authentication</a></li>
-    <li class="nav-item"><a class="nav-link @ManageNavPages.PersonalDataNavClass(ViewContext)" id="personal-data" asp-page="./PersonalData">Personal data</a></li>
 </ul>

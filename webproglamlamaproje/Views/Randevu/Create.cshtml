@@ -44,7 +44,7 @@
           id="randevuForm"
           data-hizmet-url="@Url.Action("Hizmetler", "Randevu")"
           data-veteriner-url="@Url.Action("Veterinerler", "Randevu")"
-          data-saat-url="@Url.Action("UygunSaatler", "Randevu")"
+          data-saat-url="@Url.Content("~/api/klinik/uygun-saatler")"
           data-secili-hizmet="@Model.HizmetId"
           data-secili-veteriner="@Model.VeterinerId"
           data-secili-saat="@(Model.Saat?.ToString("HH:mm"))">

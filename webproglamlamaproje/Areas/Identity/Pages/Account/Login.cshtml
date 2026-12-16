@@ -2,78 +2,78 @@
 @model LoginModel
 
 @{
-    ViewData["Title"] = "Log in";
+    ViewData["Title"] = "Giriş Yap";
 }
 
-<h1>@ViewData["Title"]</h1>
-<div class="row">
-    <div class="col-md-4">
-        <section>
-            <form id="account" method="post">
-                <h2>Use a local account to log in.</h2>
-                <hr />
-                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                    <label asp-for="Input.Email" class="form-label">Email</label>
-                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+<link rel="stylesheet" href="~/css/clinic-public.css" asp-append-version="true" />
+
+<div class="vk-login">
+    <div class="vk-login-shell">
+        <aside class="vk-login-aside">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="vk-back">← Ana sayfaya dön</a>
+            <div class="vk-login-intro">
+                <span class="vk-eyebrow"><span class="vk-dot"></span> VETERİNER KLİNİĞİ</span>
+                <div class="vk-login-mark" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="currentColor" focusable="false">
+                        <ellipse cx="13" cy="25" rx="6" ry="9" transform="rotate(-25 13 25)"/>
+                        <ellipse cx="26" cy="14" rx="6" ry="9" transform="rotate(-8 26 14)"/>
+                        <ellipse cx="40" cy="15" rx="6" ry="9" transform="rotate(15 40 15)"/>
+                        <ellipse cx="51" cy="28" rx="6" ry="9" transform="rotate(25 51 28)"/>
+                        <path d="M14 46c0-8 10-21 18-21s18 13 18 21c0 6-4 10-10 10-3 0-5-3-8-3s-5 3-8 3c-6 0-10-4-10-10Z"/>
+                    </svg>
                 </div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
-                    <label asp-for="Input.Password" class="form-label">Password</label>
-                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                <h2>Onların sağlığı,<br /> bizim önceliğimiz.</h2>
+                <p>Randevularınızı, aşı takviminizi ve muayene kayıtlarınızı tek bir noktadan takip edin.</p>
+                <div class="vk-login-points">
+                    <span>✓ Online randevu yönetimi</span>
+                    <span>✓ Aşı ve muayene geçmişi</span>
+                    <span>✓ Rol bazlı kullanıcı erişimi</span>
                 </div>
-                <div class="checkbox mb-3">
-                    <label asp-for="Input.RememberMe" class="form-label">
-                        <input class="form-check-input" asp-for="Input.RememberMe" />
-                        @Html.DisplayNameFor(m => m.Input.RememberMe)
-                    </label>
-                </div>
-                <div>
-                    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
-                </div>
-                <div>
-                    <p>
-                        <a id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a>
-                    </p>
-                    <p>
-                        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register as a new user</a>
-                    </p>
-                    <p>
-                        <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Resend email confirmation</a>
-                    </p>
-                </div>
-            </form>
-        </section>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to log in.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
+            </div>
+            <small>Veteriner Kliniği · Randevu ve Hasta Takip Sistemi</small>
+        </aside>
+
+        <section class="vk-login-main" aria-labelledby="vk-login-title">
+            <div class="vk-login-inner">
+                <span class="vk-kicker">HESABINIZA ERİŞİN</span>
+                <h1 id="vk-login-title">Hoş geldiniz.</h1>
+                <p class="vk-muted mb-4">Devam etmek için hesabınıza giriş yapın.</p>
+
+                <form id="account" method="post" asp-route-returnUrl="@Model.ReturnUrl">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label">E-posta adresi</label>
+                        <input asp-for="Input.Email" class="form-control vk-input" autocomplete="username" placeholder="ornek@eposta.com" aria-required="true" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
                     </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label">Şifre</label>
+                        <input asp-for="Input.Password" type="password" class="form-control vk-input" autocomplete="current-password" placeholder="Şifrenizi girin" aria-required="true" />
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+                    <div class="vk-login-options mb-4">
+                        <div class="form-check">
+                            <input asp-for="Input.RememberMe" class="form-check-input" />
+                            <label asp-for="Input.RememberMe" class="form-check-label">Beni hatırla</label>
                         </div>
+                        <a id="forgot-password" asp-page="./ForgotPassword">Şifremi unuttum</a>
+                    </div>
+                    <button id="login-submit" type="submit" class="vk-btn vk-btn-primary w-100">Giriş yap <span aria-hidden="true">→</span></button>
+                </form>
+
+                @if (Model.ExternalLogins?.Count > 0)
+                {
+                    <div class="vk-divider"><span>veya</span></div>
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                        @foreach (var provider in Model.ExternalLogins)
+                        {
+                            <button type="submit" name="provider" value="@provider.Name" class="vk-btn vk-btn-outline">@provider.DisplayName ile giriş yap</button>
+                        }
                     </form>
                 }
-            }
+                <div class="vk-divider"><span>Yeni kullanıcı</span></div>
+                <p class="text-center vk-muted">Henüz hesabınız yok mu? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Hesap oluşturun</a></p>
+            </div>
         </section>
     </div>
 </div>

@@ -1,63 +1,78 @@
 @page
 @model RegisterModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Hesap Oluştur";
+    Layout = "/Views/Shared/_Layout.cshtml";
 }
 
-<h1>@ViewData["Title"]</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/clinic-public.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/clinic-account.css" asp-append-version="true" />
+}
 
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
+<div class="vk-login ks-register">
+    <div class="vk-login-shell">
+        <aside class="vk-login-aside">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="vk-back">← Ana sayfaya dön</a>
+            <div class="vk-login-intro">
+                <span class="vk-eyebrow"><span class="vk-dot"></span> KLİNİK SAKARYA</span>
+                <div class="vk-login-mark" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="currentColor" focusable="false">
+                        <ellipse cx="13" cy="25" rx="6" ry="9" transform="rotate(-25 13 25)" />
+                        <ellipse cx="26" cy="14" rx="6" ry="9" transform="rotate(-8 26 14)" />
+                        <ellipse cx="40" cy="15" rx="6" ry="9" transform="rotate(15 40 15)" />
+                        <ellipse cx="51" cy="28" rx="6" ry="9" transform="rotate(25 51 28)" />
+                        <path d="M14 46c0-8 10-21 18-21s18 13 18 21c0 6-4 10-10 10-3 0-5-3-8-3s-5 3-8 3c-6 0-10-4-10-10Z" />
+                    </svg>
+                </div>
+                <h2>Dostlarınız için<br /> yeni bir başlangıç.</h2>
+                <p>Evcil hayvanlarınızın sağlık kayıtlarına tek bir hesap üzerinden ulaşın.</p>
+                <div class="vk-login-points">
+                    <span>✓ Evcil hayvan profilleri</span>
+                    <span>✓ Online randevu oluşturma</span>
+                    <span>✓ Aşı takvimi ve muayene geçmişi</span>
+                </div>
             </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
+            <small>Klinik Sakarya · Randevu ve Hasta Takip Sistemi</small>
+        </aside>
+
+        <section class="vk-login-main" aria-labelledby="register-title">
+            <div class="vk-login-inner">
+                <span class="vk-kicker">KLİNİĞİMİZE HOŞ GELDİNİZ</span>
+                <h1 id="register-title">Hesap oluşturun.</h1>
+                <p class="vk-muted mb-4">Bilgilerinizi girerek yeni bir hesap açın.</p>
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label">E-posta adresi</label>
+                        <input asp-for="Input.Email" class="form-control vk-input" autocomplete="email" placeholder="ornek@eposta.com" aria-required="true" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
                     </div>
-                }
-                else
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label">Şifre</label>
+                        <input asp-for="Input.Password" type="password" class="form-control vk-input" autocomplete="new-password" placeholder="Şifrenizi oluşturun" aria-required="true" />
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Input.ConfirmPassword" class="form-label">Şifre tekrar</label>
+                        <input asp-for="Input.ConfirmPassword" type="password" class="form-control vk-input" autocomplete="new-password" placeholder="Şifrenizi tekrar girin" aria-required="true" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                    <button id="registerSubmit" type="submit" class="vk-btn vk-btn-primary w-100">Hesap oluştur <span aria-hidden="true">→</span></button>
+                </form>
+                @if (Model.ExternalLogins?.Count > 0)
                 {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
-                        </div>
+                    <div class="vk-divider"><span>veya</span></div>
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                        @foreach (var provider in Model.ExternalLogins)
+                        {
+                            <button type="submit" name="provider" value="@provider.Name" class="vk-btn vk-btn-outline">@provider.DisplayName ile devam et</button>
+                        }
                     </form>
                 }
-            }
+                <div class="vk-divider"><span>Mevcut kullanıcı</span></div>
+                <p class="text-center vk-muted mb-0">Zaten hesabınız var mı? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Giriş yapın</a></p>
+            </div>
         </section>
     </div>
 </div>

@@ -5,6 +5,7 @@ using webproglamlamaproje.Models;
 using System.Security.Claims;
 using webproglamlamaproje.ViewModels;
 using Microsoft.Data.SqlClient;
+using webproglamlamaproje.DTOs;
 
 namespace webproglamlamaproje.Services
 {
@@ -579,6 +580,73 @@ namespace webproglamlamaproje.Services
                     "Aşı tamamlanamadı. Sayfayı yenileyerek tekrar deneyiniz.",
                     null);
             }
+        }
+
+        public IQueryable<AsiKaydi> UyeAsiSorgusu(
+            ClaimsPrincipal kullanici)
+        {
+            var userId = kullanici.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            bool yetkili =
+                kullanici.Identity?.IsAuthenticated == true &&
+                kullanici.IsInRole("Member") &&
+                !string.IsNullOrEmpty(userId);
+
+            return _context.AsiKayitlari
+                .AsNoTracking()
+                .Where(a =>
+                    yetkili &&
+                    a.EvcilHayvan.HayvanSahibi.UserId == userId);
+        }
+
+        public async Task<List<AsiTakvimiDto>?>
+           UyeAsiTakvimiGetirAsync(
+            ClaimsPrincipal kullanici,
+            int hayvanId)
+        {
+            var userId = kullanici.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (kullanici.Identity?.IsAuthenticated != true ||
+                !kullanici.IsInRole("Member") ||
+                string.IsNullOrEmpty(userId))
+            {
+                return null;
+            }
+
+            bool hayvanYetkili = await _context.EvcilHayvanlar
+                .AnyAsync(e =>
+                    e.EvcilHayvanId == hayvanId &&
+                    e.HayvanSahibi.UserId == userId);
+
+            if (!hayvanYetkili)
+            {
+                return null;
+            }
+
+            var kayitlar = await UyeAsiSorgusu(kullanici)
+                .Include(a => a.EvcilHayvan)
+                .Where(a => a.EvcilHayvanId == hayvanId)
+                .OrderByDescending(a => a.UygulamaTarihi)
+                .ToListAsync();
+
+            var bugun =
+                DateOnly.FromDateTime(DateTime.Today);
+
+            var durumlar = await DurumlariGetirAsync(
+                kayitlar,
+                bugun);
+
+            return kayitlar.Select(a =>
+                new AsiTakvimiDto(
+                    a.AsiKaydiId,
+                    a.EvcilHayvan.Ad,
+                    a.AsiAdi,
+                    a.UygulamaTarihi,
+                    a.SonrakiAsiTarihi,
+                    DurumAdi(durumlar[a.AsiKaydiId])
+                )).ToList();
         }
 
     }

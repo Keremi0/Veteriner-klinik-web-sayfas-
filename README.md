@@ -3,6 +3,7 @@
 **Öğrenci:** Kerem Mert Yıldızbayrak  
 **Numara:** B241200051  
 **Ders:** Web Programlama (2026–2027 Güz Dönemi)  
+**Ders: Gurubu** A
 **GitHub:** [Proje deposu](https://github.com/Keremi0/Veteriner-klinik-web-sayfas-)
 
 ## Proje Hakkında

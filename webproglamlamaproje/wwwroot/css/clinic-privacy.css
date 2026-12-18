@@ -1,0 +1,185 @@
+/* Klinik Sakarya – yalnızca Privacy görünümü */
+.ks-privacy {
+    --privacy-dark: #134e4a;
+    --privacy-green: #0f766e;
+    --privacy-muted: #526963;
+    --privacy-line: #dbe8e3;
+    --privacy-mint: #e7f7ef;
+    color: #163632;
+    max-width: 1120px;
+    margin: 2rem auto 3rem;
+}
+
+.ks-privacy-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--privacy-green);
+    font-weight: 650;
+    font-size: .9rem;
+    text-decoration: none;
+    margin-bottom: 1.15rem;
+}
+.ks-privacy-back:hover { color: var(--privacy-dark); text-decoration: underline; }
+
+.ks-privacy-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.6rem, 5vw, 3rem);
+    background: linear-gradient(130deg, #134e4a, #0f766e);
+    color: #fff;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.ks-privacy-hero h1 {
+    font-size: clamp(2rem, 4.8vw, 3.3rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.04em;
+    margin: 0 0 .9rem;
+}
+
+.ks-privacy-hero p {
+    color: #d5f3e8;
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 620px;
+    margin: 0;
+}
+
+.ks-privacy-mark {
+    display: grid;
+    place-items: center;
+    position: relative;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.10);
+    color: #ccfbf1;
+    width: 110px;
+    height: 110px;
+    flex: 0 0 110px;
+    border-radius: 29px;
+}
+
+.ks-privacy-lock {
+    width: 38px;
+    height: 31px;
+    border: 3px solid currentColor;
+    border-radius: 7px;
+    position: relative;
+    margin-top: 15px;
+}
+.ks-privacy-lock::before {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 22px;
+    border: 3px solid currentColor;
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    left: 50%;
+    top: -23px;
+    transform: translateX(-50%);
+}
+.ks-privacy-lock::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 9px;
+    background: currentColor;
+    border-radius: 3px;
+    top: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.ks-privacy-body {
+    display: grid;
+    grid-template-columns: 225px minmax(0,1fr);
+    gap: 1.4rem;
+    align-items: start;
+    margin-top: 1.5rem;
+}
+.ks-privacy-nav, .ks-privacy-section {
+    border: 1px solid var(--privacy-line);
+    background: #fff;
+    border-radius: 16px;
+}
+.ks-privacy-nav {
+    padding: 1.15rem;
+    position: sticky;
+    top: 1rem;
+}
+.ks-privacy-nav h2 {
+    font-size: .98rem;
+    color: var(--privacy-dark);
+    font-weight: 750;
+    margin: 0 0 .65rem .55rem;
+}
+.ks-privacy-nav a {
+    display: block;
+    font-size: .88rem;
+    line-height: 1.45;
+    color: var(--privacy-muted);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: .65rem .55rem;
+}
+.ks-privacy-nav a:hover, .ks-privacy-nav a:focus-visible {
+    background: var(--privacy-mint);
+    color: var(--privacy-dark);
+}
+
+.ks-privacy-sections { display: grid; gap: 1rem; min-width: 0; }
+.ks-privacy-section {
+    padding: clamp(1.25rem, 3vw, 1.9rem);
+    scroll-margin-top: 1rem;
+}
+.ks-privacy-section:target { border-color: var(--privacy-green); }
+.ks-privacy-section h2 {
+    font-size: 1.22rem;
+    font-weight: 750;
+    color: var(--privacy-dark);
+    margin: 0 0 .7rem;
+    letter-spacing: -.015em;
+}
+.ks-privacy-section p, .ks-privacy-section li {
+    font-size: .96rem;
+    line-height: 1.75;
+    color: var(--privacy-muted);
+}
+.ks-privacy-section p { margin: 0 0 .7rem; }
+.ks-privacy-section p:last-child { margin-bottom: 0; }
+.ks-privacy-section ul { padding-left: 1.35rem; margin-bottom: 0; }
+.ks-privacy-section li + li { margin-top: .3rem; }
+.ks-privacy-section li::marker { color: var(--privacy-green); }
+
+.ks-privacy-button {
+    display: inline-flex;
+    gap: .8rem;
+    align-items: center;
+    background: var(--privacy-green);
+    border-radius: 9px;
+    padding: .75rem 1.15rem;
+    color: white;
+    font-weight: 650;
+    text-decoration: none;
+    font-size: .9rem;
+    margin-top: .35rem;
+}
+.ks-privacy-button:hover { background: var(--privacy-dark); color: #fff; }
+.ks-privacy a:focus-visible { outline: 3px solid #54bda4; outline-offset: 3px; }
+
+@media (max-width: 767.98px) {
+    .ks-privacy { margin-top: 1rem; }
+    .ks-privacy-body { grid-template-columns: 1fr; gap: 1rem; }
+    .ks-privacy-nav { position: static; }
+    .ks-privacy-mark { width: 76px; height: 76px; flex-basis: 76px; border-radius: 19px; }
+    .ks-privacy-hero { gap: 1rem; }
+}
+@media (max-width: 479.98px) {
+    .ks-privacy-mark { display: none; }
+}

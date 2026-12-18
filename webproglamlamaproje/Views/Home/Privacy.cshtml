@@ -1,6 +1,73 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Gizlilik Politikası";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<link rel="stylesheet" href="~/css/clinic-privacy.css" asp-append-version="true" />
+
+<div class="ks-privacy">
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="ks-privacy-back">
+        <span aria-hidden="true">←</span> Ana sayfaya dön
+    </a>
+
+    <header class="ks-privacy-hero" aria-labelledby="privacy-title">
+        <div>
+            <h1 id="privacy-title">Gizlilik Politikası</h1>
+            <p>Klinik Sakarya'da hesabınız, randevularınız ve evcil hayvanlarınızın kayıtlarıyla ilgili bilgilerin nasıl kullanıldığına göz atın.</p>
+        </div>
+        <div class="ks-privacy-mark" aria-hidden="true">
+            <span class="ks-privacy-lock"></span>
+        </div>
+    </header>
+
+    <div class="ks-privacy-body">
+        <nav class="ks-privacy-nav" aria-label="Gizlilik politikası bölümleri">
+            <h2>İçindekiler</h2>
+            <a href="#bilgiler">İşlenen bilgiler</a>
+            <a href="#kullanim">Bilgilerin kullanımı</a>
+            <a href="#erisim">Erişim ve güvenlik</a>
+            <a href="#cerezler">Çerezler</a>
+            <a href="#hesap">Hesap yönetimi</a>
+        </nav>
+
+        <div class="ks-privacy-sections">
+            <section id="bilgiler" class="ks-privacy-section">
+                <h2>İşlenen bilgiler</h2>
+                <p>Sistemde sunduğunuz ve klinik işlemleri sırasında oluşturulan bilgiler şu kategorilerde yer alabilir:</p>
+                <ul>
+                    <li>Hesap ve profil bilgileri: ad, soyad, e-posta ve iletişim bilgileri.</li>
+                    <li>Evcil hayvan bilgileri: ad, tür, ırk ve profil kayıtları.</li>
+                    <li>Randevu, muayene ve aşı kayıtları.</li>
+                </ul>
+            </section>
+
+            <section id="kullanim" class="ks-privacy-section">
+                <h2>Bilgilerin kullanımı</h2>
+                <p>Bu bilgiler hesap işlemlerinin yürütülmesi, randevuların planlanması, muayene ve aşı kayıtlarının takip edilmesi ve klinik yönetimi için kullanılır.</p>
+            </section>
+
+            <section id="erisim" class="ks-privacy-section">
+                <h2>Erişim ve güvenlik</h2>
+                <p>Uygulamada üye, veteriner ve yönetici rolleri bulunur. Kayıtlara erişim, kullanıcının rolüne ve ilgili işlemin yetki kurallarına göre yönetilmek üzere tasarlanmıştır.</p>
+                <p>Hesabınızın güvenliği için parolanızı başka kişilerle paylaşmayın ve ortak cihazlarda oturumunuzu kapatın.</p>
+            </section>
+
+            <section id="cerezler" class="ks-privacy-section">
+                <h2>Çerezler</h2>
+                <p>Oturum açma, oturumun sürdürülmesi ve güvenlik kontrolleri gibi temel uygulama işlevleri için gerekli çerezler kullanılabilir.</p>
+            </section>
+
+            <section id="hesap" class="ks-privacy-section">
+                <h2>Hesap yönetimi</h2>
+                <p>Hesap bilgilerinizi incelemek ve mevcut profil ayarlarınızı yönetmek için hesabınıza giriş yapabilirsiniz.</p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="ks-privacy-button" asp-area="Identity" asp-page="/Account/Manage/Index">Hesap ayarları <span aria-hidden="true">→</span></a>
+                }
+                else
+                {
+                    <a class="ks-privacy-button" asp-area="Identity" asp-page="/Account/Login">Giriş yap <span aria-hidden="true">→</span></a>
+                }
+            </section>
+        </div>
+    </div>
+</div>
